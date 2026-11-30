@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Box, Flex, Text, HStack, VStack, useColorModeValue } from "@chakra-ui/react";
 import { motion, useInView } from "framer-motion";
 
@@ -6,58 +6,59 @@ const MotionBox = motion(Box);
 
 const ease = [0.22, 1, 0.36, 1];
 
-const FormField = ({ label, type = "text", placeholder, isTextarea, borderDefault, borderFocus, inputColor, labelDefault }) => {
-  const [focused, setFocused] = useState(false);
+const CONTACT_EMAIL = "jyotirmayapati70@email.com";
 
-  const sharedStyle = {
-    display: "block",
-    width: "100%",
-    background: "transparent",
-    border: "none",
-    borderBottom: `1px solid ${focused ? borderFocus : borderDefault}`,
-    color: inputColor,
-    fontFamily: "'Inter', sans-serif",
-    fontSize: "16px",
-    fontWeight: "300",
-    padding: "12px 0",
-    outline: "none",
-    resize: "none",
-    transition: "border-color 0.3s ease",
-    boxSizing: "border-box",
-  };
+const FormField = ({ id, label, type = "text", placeholder, isTextarea, borderDefault, inputColor, labelDefault }) => (
+  <Box role="group">
+    <Text
+      as="label"
+      htmlFor={id}
+      display="block"
+      fontFamily="'JetBrains Mono', monospace"
+      fontSize="9px"
+      letterSpacing="0.22em"
+      textTransform="uppercase"
+      color={labelDefault}
+      _groupFocusWithin={{ color: "accent" }}
+      mb={2}
+      transition="color 0.3s"
+    >
+      {label}
+    </Text>
+    <Box
+      as={isTextarea ? "textarea" : "input"}
+      id={id}
+      name={id}
+      type={isTextarea ? undefined : type}
+      rows={isTextarea ? 5 : undefined}
+      required
+      placeholder={placeholder}
+      display="block"
+      w="100%"
+      bg="transparent"
+      border="none"
+      borderBottom="1px solid"
+      borderColor={borderDefault}
+      color={inputColor}
+      fontFamily="'Inter', sans-serif"
+      fontSize="16px"
+      fontWeight="300"
+      py="12px"
+      resize="none"
+      transition="border-color 0.3s ease"
+      _placeholder={{ color: "fg.subtle" }}
+      _focus={{ borderColor: "accent", outline: "none" }}
+    />
+  </Box>
+);
 
-  return (
-    <Box>
-      <Text
-        fontFamily="'JetBrains Mono', monospace"
-        fontSize="9px"
-        letterSpacing="0.22em"
-        textTransform="uppercase"
-        color={focused ? "#c8a97e" : labelDefault}
-        mb={2}
-        transition="color 0.3s"
-      >
-        {label}
-      </Text>
-      {isTextarea ? (
-        <textarea
-          placeholder={placeholder}
-          rows={5}
-          style={sharedStyle}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-        />
-      ) : (
-        <input
-          type={type}
-          placeholder={placeholder}
-          style={sharedStyle}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-        />
-      )}
-    </Box>
-  );
+// No backend: the form opens the visitor's mail app with the message filled in
+const handleSubmit = (e) => {
+  e.preventDefault();
+  const data = new FormData(e.currentTarget);
+  const subject = `Portfolio enquiry from ${data.get("name")}`;
+  const body = `${data.get("message")}\n\n— ${data.get("name")} (${data.get("email")})`;
+  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 
 const Contact = () => {
@@ -69,11 +70,11 @@ const Contact = () => {
   const headingPrimary = useColorModeValue("#0c0c0c", "#f5f5f5");
   const borderDefault = useColorModeValue("#d8d5cf", "#1e1e1e");
   const inputColor = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const labelDefault = useColorModeValue("#b0aaa4", "#3a3a3a");
+  const labelDefault = "fg.subtle";
   const sidebarBorder = useColorModeValue("#e2dfd9", "#1a1a1a");
-  const sidebarLabel = useColorModeValue("#b0aaa4", "#3a3a3a");
+  const sidebarLabel = "fg.subtle";
   const emailColor = useColorModeValue("#4a4a4a", "#c0c0c0");
-  const socialColor = useColorModeValue("#999", "#666");
+  const socialColor = "fg.subtle";
   const btnTextColor = useColorModeValue("#fff", "#0a0a0a");
 
   return (
@@ -91,7 +92,7 @@ const Contact = () => {
               fontSize="11px"
               letterSpacing="0.25em"
               textTransform="uppercase"
-              color="#c8a97e"
+              color="accent"
               flexShrink={0}
             >
               [ 04 / Contact ]
@@ -107,7 +108,7 @@ const Contact = () => {
             letterSpacing="-0.02em"
           >
             Let's build something{" "}
-            <Text as="span" fontStyle="italic" color="#c8a97e">
+            <Text as="span" fontStyle="italic" color="accent">
               together.
             </Text>
           </Text>
@@ -121,39 +122,40 @@ const Contact = () => {
             transition={{ duration: 0.8, delay: 0.15, ease }}
             flex={1}
           >
-            <VStack spacing={10} align="stretch">
+            <VStack as="form" onSubmit={handleSubmit} spacing={10} align="stretch">
               <FormField
+                id="name"
                 label="Your Name"
                 placeholder="John Doe"
                 borderDefault={borderDefault}
-                borderFocus="#c8a97e"
                 inputColor={inputColor}
                 labelDefault={labelDefault}
               />
               <FormField
+                id="email"
                 label="Email Address"
                 type="email"
                 placeholder="john@example.com"
                 borderDefault={borderDefault}
-                borderFocus="#c8a97e"
                 inputColor={inputColor}
                 labelDefault={labelDefault}
               />
               <FormField
+                id="message"
                 label="Message"
                 placeholder="Tell me about your project..."
                 isTextarea
                 borderDefault={borderDefault}
-                borderFocus="#c8a97e"
                 inputColor={inputColor}
                 labelDefault={labelDefault}
               />
               <Box>
                 <Box
                   as="button"
+                  type="submit"
                   px={10}
                   py="14px"
-                  bg="#c8a97e"
+                  bg="accent"
                   color={btnTextColor}
                   fontFamily="'JetBrains Mono', monospace"
                   fontSize="10px"
@@ -162,7 +164,7 @@ const Contact = () => {
                   cursor="pointer"
                   fontWeight="500"
                   border="none"
-                  _hover={{ bg: "#b89560" }}
+                  _hover={{ bg: "accent.hover" }}
                   transition="background 0.25s"
                 >
                   Send Message
@@ -191,8 +193,17 @@ const Contact = () => {
                 >
                   Email
                 </Text>
-                <Text fontFamily="'Inter', sans-serif" fontSize="15px" color={emailColor} fontWeight="300">
-                  jyotirmayapati70@email.com
+                <Text
+                  as="a"
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  fontFamily="'Inter', sans-serif"
+                  fontSize="15px"
+                  color={emailColor}
+                  fontWeight="300"
+                  _hover={{ color: "accent" }}
+                  transition="color 0.25s"
+                >
+                  {CONTACT_EMAIL}
                 </Text>
               </Box>
 
@@ -223,7 +234,7 @@ const Contact = () => {
                       fontSize="15px"
                       color={socialColor}
                       fontWeight="300"
-                      _hover={{ color: "#c8a97e" }}
+                      _hover={{ color: "accent" }}
                       transition="color 0.25s"
                     >
                       {social.label} →

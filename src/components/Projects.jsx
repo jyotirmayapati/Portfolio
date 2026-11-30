@@ -1,208 +1,271 @@
 import { useRef, useState } from "react";
-import { Box, Flex, Text, HStack, VStack, Image, useColorModeValue } from "@chakra-ui/react";
-import { motion, useInView } from "framer-motion";
-import project1 from "../asserts/project-1.png";
-import project2 from "../asserts/project-2.png";
-import project3 from "../asserts/project-3.png";
-import projectAgentic from "../asserts/project-agentic.jpg";
-import projectPrecast from "../asserts/project-precast.jpg";
+import { Link as RouterLink } from "react-router-dom";
+import { Box, Flex, Text, HStack, VStack, LinkBox, LinkOverlay, Link, useColorModeValue } from "@chakra-ui/react";
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { FEATURED, EARLIER } from "../data/projects";
 
 const MotionBox = motion(Box);
 
 const ease = [0.22, 1, 0.36, 1];
 
-// `link` and `github` are optional: a row with neither is shown but not clickable,
-// and `badge` replaces the GH link (e.g. for a private repository).
-const PROJECTS = [
-  {
-    title: "Report Explainer",
-    description:
-      "AI agent that explains health reports in plain words: tool-calling loop, safety checks in code, cited answers, evals.",
-    tech: ["TypeScript", "Claude API", "Node.js", "React"],
-    badge: "Private",
-    image: projectAgentic,
-  },
-  {
-    title: "Hiperstructures",
-    description:
-      "Precast concrete site with a scroll-built Three.js construction scene, 360° product viewers and a carbon calculator.",
-    tech: ["React", "Three.js", "TypeScript"],
-    link: "https://dsinetiles.netlify.app/",
-    badge: "Private",
-    image: projectPrecast,
-  },
-  {
-    title: "EcomExpress24",
-    description: "E-commerce platform with authentication, product catalog, cart, and payment.",
-    tech: ["React", "Node.js", "MongoDB"],
-    link: "https://ecom-express24.vercel.app",
-    github: "https://github.com/rohit024b/EcomExpress24",
-    image: project2,
-  },
-  {
-    title: "Zappos Clone",
-    description: "Full-stack clone of Zappos with frontend and backend authentication system.",
-    tech: ["React", "Node.js", "CSS"],
-    link: "https://zappos-clone-uiw6.vercel.app",
-    github: "https://github.com/jyotirmayapati/zappos-clone",
-    image: project1,
-  },
-  {
-    title: "Sephora Clone",
-    description: "Beauty e-commerce clone with login, signup, and full cart functionality.",
-    tech: ["React", "Node.js", "MongoDB"],
-    link: "https://sephora-clone-79xi.vercel.app",
-    github: "https://github.com/jyotirmayapati/SEPHORA-CLONE",
-    image: project3,
-  },
-];
+const PREVIEW_W = 260;
+const PREVIEW_H = 166;
 
-const ProjectRow = ({ project, number, delay, isInView, rowBorder, numColor, titleDefault, descColor, pillBorder, pillText, ghColor, ghHover }) => {
+const Pill = ({ children, borderColor }) => (
+  <Text
+    as="li"
+    listStyleType="none"
+    fontFamily="'JetBrains Mono', monospace"
+    fontSize="9px"
+    letterSpacing="0.18em"
+    textTransform="uppercase"
+    color="fg.subtle"
+    border="1px solid"
+    borderColor={borderColor}
+    px={3}
+    py="5px"
+  >
+    {children}
+  </Text>
+);
+
+// The cursor position lives in motion values, so following the mouse
+// moves the preview without re-rendering the row.
+const FeaturedRow = ({ project, number, delay, isInView, rowBorder, titleDefault, pillBorder }) => {
   const [hovered, setHovered] = useState(false);
-  const [imgPos, setImgPos] = useState({ x: 0, y: 0 });
-  const rowRef = useRef(null);
-  const href = project.link || project.github;
+  const reduceMotion = useReducedMotion();
+  const videoRef = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const spring = { stiffness: 350, damping: 32, mass: 0.4 };
+  const springX = useSpring(x, spring);
+  const springY = useSpring(y, spring);
 
-  const handleMouseMove = (e) => {
-    if (!rowRef.current) return;
-    const rect = rowRef.current.getBoundingClientRect();
-    setImgPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  // Centre the preview on the cursor, kept inside the row's width so it never causes sideways scrolling
+  const follow = (e, instant) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = Math.min(Math.max(e.clientX - rect.left - PREVIEW_W / 2, 0), rect.width - PREVIEW_W);
+    const py = e.clientY - rect.top - PREVIEW_H / 2;
+    x.set(px);
+    y.set(py);
+    if (instant) {
+      springX.jump(px);
+      springY.jump(py);
+    }
+  };
+
+  const handleMouseMove = (e) => follow(e, false);
+
+  const handleEnter = (e) => {
+    // Start where the cursor is instead of sliding in from the last position
+    follow(e, true);
+    setHovered(true);
+    if (!reduceMotion) videoRef.current?.play().catch(() => {});
+  };
+
+  const handleLeave = () => {
+    setHovered(false);
+    videoRef.current?.pause();
   };
 
   return (
     <MotionBox
-      ref={rowRef}
+      position="relative"
+      zIndex={hovered ? 2 : 1}
       initial={{ opacity: 0, y: 20 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.7, delay, ease }}
-      borderTop="1px solid"
-      borderColor={rowBorder}
-      py={8}
-      position="relative"
-      overflow="hidden"
-      cursor={href ? "pointer" : "default"}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onMouseMove={handleMouseMove}
-      onClick={href ? () => window.open(href, "_blank", "noopener,noreferrer") : undefined}
     >
-      <Flex align="center" justify="space-between" gap={6}>
-        <HStack spacing={{ base: 5, md: 10 }} align="center" flex={1} minW={0}>
-          <Text
-            fontFamily="'JetBrains Mono', monospace"
-            fontSize="11px"
-            color={numColor}
-            letterSpacing="0.1em"
-            flexShrink={0}
-          >
-            {number}
-          </Text>
-          <VStack align="flex-start" spacing={1} minW={0}>
-            <Text
-              fontFamily="'Playfair Display', serif"
-              fontSize={{ base: "26px", md: "40px", lg: "52px" }}
-              fontWeight="400"
-              color={hovered ? "#c8a97e" : titleDefault}
-              letterSpacing="-0.02em"
-              lineHeight="1"
-              transition="color 0.3s ease"
-              noOfLines={1}
-            >
-              {project.title}
-            </Text>
-            <Text
-              fontFamily="'Inter', sans-serif"
-              fontSize="13px"
-              color={descColor}
-              fontWeight="300"
-              display={{ base: "none", md: "block" }}
-            >
-              {project.description}
-            </Text>
-          </VStack>
-        </HStack>
-
-        <HStack spacing={3} flexShrink={0} display={{ base: "none", md: "flex" }}>
-          {project.tech.map((t) => (
-            <Text
-              key={t}
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="9px"
-              letterSpacing="0.18em"
-              textTransform="uppercase"
-              color={pillText}
-              border="1px solid"
-              borderColor={pillBorder}
-              px={3}
-              py="5px"
-            >
-              {t}
-            </Text>
-          ))}
-          {project.github ? (
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="10px"
-              color={ghColor}
-              ml={3}
-              _hover={{ color: ghHover }}
-              transition="color 0.25s"
-              onClick={(e) => {
-                e.stopPropagation();
-                window.open(project.github, "_blank", "noopener,noreferrer");
-              }}
-            >
-              GH →
-            </Text>
-          ) : project.badge ? (
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="10px"
-              color={ghColor}
-              ml={3}
-            >
-              {project.badge}
-            </Text>
-          ) : null}
-        </HStack>
-      </Flex>
-
-      {/* Floating image */}
-      <Box
-        position="absolute"
-        pointerEvents="none"
-        zIndex={10}
-        w="220px"
-        h="140px"
-        overflow="hidden"
-        boxShadow="0 24px 72px rgba(0,0,0,0.35)"
-        opacity={hovered ? 1 : 0}
-        transition="opacity 0.35s ease"
-        style={{ left: `${imgPos.x - 110}px`, top: `${imgPos.y - 70}px` }}
+      <LinkBox
+        as="article"
+        borderTop="1px solid"
+        borderColor={rowBorder}
+        py={8}
+        position="relative"
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+        onMouseMove={handleMouseMove}
       >
-        <Image src={project.image} alt={project.title} w="100%" h="100%" objectFit="cover" />
-      </Box>
+        <Flex align="center" justify="space-between" gap={6}>
+          <HStack spacing={{ base: 5, md: 10 }} align="center" flex={1} minW={0}>
+            <Text
+              fontFamily="'JetBrains Mono', monospace"
+              fontSize="11px"
+              color="fg.subtle"
+              letterSpacing="0.1em"
+              flexShrink={0}
+              aria-hidden="true"
+            >
+              {number}
+            </Text>
+            <VStack align="flex-start" spacing={1} minW={0}>
+              <Text
+                as="h3"
+                fontFamily="'Playfair Display', serif"
+                fontSize={{ base: "26px", md: "40px", lg: "52px" }}
+                fontWeight="400"
+                color={hovered ? "accent" : titleDefault}
+                letterSpacing="-0.02em"
+                lineHeight="1"
+                transition="color 0.3s ease"
+                noOfLines={1}
+              >
+                <LinkOverlay as={RouterLink} to={`/work/${project.slug}`}>
+                  {project.title}
+                </LinkOverlay>
+              </Text>
+              <Text
+                fontFamily="'Inter', sans-serif"
+                fontSize="13px"
+                color="fg.subtle"
+                fontWeight="300"
+                display={{ base: "none", md: "block" }}
+              >
+                {project.tagline}
+              </Text>
+            </VStack>
+          </HStack>
+
+          <HStack spacing={3} flexShrink={0} display={{ base: "none", md: "flex" }}>
+            <HStack as="ul" spacing={3} m={0} p={0} aria-label="Built with">
+              {project.tech.map((t) => (
+                <Pill key={t} borderColor={pillBorder}>
+                  {t}
+                </Pill>
+              ))}
+            </HStack>
+            <Text
+              fontFamily="'JetBrains Mono', monospace"
+              fontSize="10px"
+              color={hovered ? "accent" : "fg.subtle"}
+              ml={3}
+              transition="color 0.25s"
+              aria-hidden="true"
+            >
+              Case study →
+            </Text>
+          </HStack>
+        </Flex>
+
+        {/* Floating preview: decorative, mouse only */}
+        <MotionBox
+          aria-hidden="true"
+          position="absolute"
+          top={0}
+          left={0}
+          pointerEvents="none"
+          zIndex={10}
+          w={`${PREVIEW_W}px`}
+          h={`${PREVIEW_H}px`}
+          overflow="hidden"
+          boxShadow="0 24px 72px rgba(0,0,0,0.35)"
+          display={{ base: "none", md: "block" }}
+          style={{ x: springX, y: springY }}
+          initial={false}
+          animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1 : 0.92 }}
+          transition={{ duration: 0.3, ease }}
+        >
+          {project.video && !reduceMotion ? (
+            <video
+              ref={videoRef}
+              src={project.video}
+              poster={project.image}
+              muted
+              loop
+              playsInline
+              preload="none"
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          ) : (
+            <img src={project.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          )}
+        </MotionBox>
+      </LinkBox>
     </MotionBox>
   );
 };
+
+const ExternalLink = ({ href, children, label }) => (
+  <Link
+    href={href}
+    isExternal
+    aria-label={label}
+    fontFamily="'JetBrains Mono', monospace"
+    fontSize="10px"
+    letterSpacing="0.12em"
+    textTransform="uppercase"
+    color="fg.subtle"
+    _hover={{ color: "accent" }}
+    transition="color 0.25s"
+  >
+    {children}
+  </Link>
+);
+
+const EarlierWork = ({ isInView, rowBorder, titleDefault }) => (
+  <MotionBox
+    mt={{ base: 16, md: 24 }}
+    initial={{ opacity: 0, y: 16 }}
+    animate={isInView ? { opacity: 1, y: 0 } : {}}
+    transition={{ duration: 0.7, delay: 0.3, ease }}
+  >
+    <Text
+      as="h3"
+      fontFamily="'JetBrains Mono', monospace"
+      fontSize="10px"
+      letterSpacing="0.22em"
+      textTransform="uppercase"
+      color="fg.subtle"
+      mb={4}
+    >
+      Earlier work
+    </Text>
+    <Box as="ul" m={0} p={0}>
+      {EARLIER.map((p) => (
+        <Flex
+          as="li"
+          key={p.title}
+          listStyleType="none"
+          borderTop="1px solid"
+          borderColor={rowBorder}
+          py={5}
+          gap={{ base: 2, md: 8 }}
+          direction={{ base: "column", md: "row" }}
+          align={{ base: "flex-start", md: "center" }}
+        >
+          <Text fontFamily="'Inter', sans-serif" fontSize="17px" color={titleDefault} w={{ md: "200px" }} flexShrink={0}>
+            {p.title}
+          </Text>
+          <Text fontFamily="'Inter', sans-serif" fontSize="13px" fontWeight="300" color="fg.subtle" flex={1}>
+            {p.tagline}
+          </Text>
+          <HStack spacing={6} flexShrink={0}>
+            <ExternalLink href={p.link} label={`${p.title} live site`}>
+              Live ↗
+            </ExternalLink>
+            <ExternalLink href={p.github} label={`${p.title} source code`}>
+              Code ↗
+            </ExternalLink>
+          </HStack>
+        </Flex>
+      ))}
+    </Box>
+    <Box borderTop="1px solid" borderColor={rowBorder} />
+  </MotionBox>
+);
 
 const Projects = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   const dividerLine = useColorModeValue("#e8e4de", "#161616");
-  const rowBorder = useColorModeValue("#e2dfd9", "#161616");
+  const rowBorder = useColorModeValue("#e2dfd9", "#1c1c1c");
   const headingPrimary = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const numColor = useColorModeValue("#c0bcb8", "#333");
   const titleDefault = useColorModeValue("#0c0c0c", "#f0f0f0");
-  const descColor = useColorModeValue("#999", "#555");
-  const pillBorder = useColorModeValue("#e0ddd8", "#1e1e1e");
-  const pillText = useColorModeValue("#aaa", "#3a3a3a");
-  const ghColor = useColorModeValue("#aaa", "#444");
-  const ghHover = useColorModeValue("#c8a97e", "#c8a97e");
+  const pillBorder = useColorModeValue("#d8d4ce", "#2a2a2a");
 
   return (
-    <Box id="projects" py={{ base: 24, md: 36 }} px={{ base: 6, md: 10 }} ref={ref}>
+    <Box as="section" id="projects" aria-labelledby="projects-heading" py={{ base: 24, md: 36 }} px={{ base: 6, md: 10 }} ref={ref}>
       <Box maxW="1280px" mx="auto">
         <MotionBox
           initial={{ opacity: 0, y: 16 }}
@@ -216,14 +279,16 @@ const Projects = () => {
               fontSize="11px"
               letterSpacing="0.25em"
               textTransform="uppercase"
-              color="#c8a97e"
+              color="accent"
               flexShrink={0}
             >
-              [ 03 / Work ]
+              [ 02 / Work ]
             </Text>
             <Box flex={1} h="1px" bg={dividerLine} />
           </HStack>
           <Text
+            as="h2"
+            id="projects-heading"
             fontFamily="'Playfair Display', serif"
             fontSize={{ base: "34px", md: "50px" }}
             fontWeight="400"
@@ -232,32 +297,29 @@ const Projects = () => {
             letterSpacing="-0.01em"
           >
             Selected{" "}
-            <Text as="span" fontStyle="italic" color="#c8a97e">
+            <Text as="span" fontStyle="italic" color="accent">
               projects.
             </Text>
           </Text>
         </MotionBox>
 
         <Box>
-          {PROJECTS.map((project, i) => (
-            <ProjectRow
-              key={project.title}
+          {FEATURED.map((project, i) => (
+            <FeaturedRow
+              key={project.slug}
               project={project}
               number={String(i + 1).padStart(2, "0")}
               delay={0.08 + i * 0.08}
               isInView={isInView}
               rowBorder={rowBorder}
-              numColor={numColor}
               titleDefault={titleDefault}
-              descColor={descColor}
               pillBorder={pillBorder}
-              pillText={pillText}
-              ghColor={ghColor}
-              ghHover={ghHover}
             />
           ))}
           <Box borderTop="1px solid" borderColor={rowBorder} />
         </Box>
+
+        <EarlierWork isInView={isInView} rowBorder={rowBorder} titleDefault={titleDefault} />
       </Box>
     </Box>
   );

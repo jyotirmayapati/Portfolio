@@ -2,8 +2,8 @@ import { Box, Flex, Text, useColorModeValue } from "@chakra-ui/react";
 
 const Footer = () => {
   const borderColor = useColorModeValue("#e8e4de", "#141414");
-  const textLeft = useColorModeValue("#c0bcb8", "#333");
-  const textRight = useColorModeValue("#d8d5cf", "#282828");
+  const textLeft = "fg.subtle";
+  const textRight = "fg.subtle";
 
   return (
     <Box borderTop="1px solid" borderColor={borderColor} py={7} px={{ base: 6, md: 10 }}>

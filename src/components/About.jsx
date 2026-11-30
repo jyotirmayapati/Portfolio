@@ -11,11 +11,11 @@ const About = () => {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   const border = useColorModeValue("#e2dfd9", "#1a1a1a");
-  const labelColor = useColorModeValue("#b0aaa4", "#444");
+  const labelColor = "fg.subtle";
   const headingPrimary = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const bodyColor = useColorModeValue("#6a6a6a", "#777");
+  const bodyColor = "fg.muted";
   const detailPrimary = useColorModeValue("#0c0c0c", "#e8e8e8");
-  const detailMuted = useColorModeValue("#999", "#555");
+  const detailMuted = "fg.subtle";
   const dividerLine = useColorModeValue("#e8e4de", "#161616");
 
   const SidebarBlock = ({ label, children, delay }) => (
@@ -58,7 +58,7 @@ const About = () => {
               fontSize="11px"
               letterSpacing="0.25em"
               textTransform="uppercase"
-              color="#c8a97e"
+              color="accent"
               flexShrink={0}
             >
               [ 01 / About ]
@@ -84,7 +84,7 @@ const About = () => {
                 letterSpacing="-0.01em"
               >
                 I build interfaces people{" "}
-                <Text as="span" fontStyle="italic" color="#c8a97e">
+                <Text as="span" fontStyle="italic" color="accent">
                   love to use.
                 </Text>
               </Text>

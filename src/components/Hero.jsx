@@ -16,12 +16,12 @@ const Hero = () => {
   const bg = useColorModeValue("#f8f7f4", "#0a0a0a");
   const gridColor = useColorModeValue("rgba(0,0,0,0.035)", "rgba(255,255,255,0.025)");
   const namePrimary = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const descColor = useColorModeValue("#777", "#777");
+  const descColor = "fg.muted";
   const offsetBorder = useColorModeValue("#dedad4", "#1e1e1e");
   const photoOverlay = useColorModeValue("rgba(248,247,244,0.15)", "rgba(10,10,10,0.45)");
-  const scrollColor = useColorModeValue("#c0bcb8", "#383838");
-  const btnOutlineColor = "#c8a97e";
-  const btnSecondaryColor = useColorModeValue("#999", "#666");
+  const scrollColor = "fg.subtle";
+  const btnOutlineColor = "accent";
+  const btnSecondaryColor = "fg.subtle";
   const btnSecondaryHover = useColorModeValue("#0c0c0c", "#f5f5f5");
 
   const scrollTo = (id) =>
@@ -57,15 +57,17 @@ const Hero = () => {
               fontSize="11px"
               letterSpacing="0.28em"
               textTransform="uppercase"
-              color="#c8a97e"
+              color="accent"
             >
               [ Frontend Developer ]
             </Text>
           </MotionBox>
 
-          <VStack align="flex-start" spacing={0} mb={8}>
-            <MotionBox {...fadeUp(0.12)}>
+          <VStack as="h1" align="flex-start" spacing={0} mb={8} fontWeight="400">
+            <MotionBox as="span" display="block" {...fadeUp(0.12)}>
               <Text
+                as="span"
+                display="block"
                 fontFamily="'Playfair Display', serif"
                 fontSize={{ base: "58px", md: "80px", lg: "96px" }}
                 fontWeight="400"
@@ -76,14 +78,16 @@ const Hero = () => {
                 Jyotirmaya
               </Text>
             </MotionBox>
-            <MotionBox {...fadeUp(0.22)}>
+            <MotionBox as="span" display="block" {...fadeUp(0.22)}>
               <Text
+                as="span"
+                display="block"
                 fontFamily="'Playfair Display', serif"
                 fontSize={{ base: "58px", md: "80px", lg: "96px" }}
                 fontWeight="400"
                 fontStyle="italic"
                 lineHeight="1.05"
-                color="#c8a97e"
+                color="accent"
                 letterSpacing="-0.025em"
               >
                 Pati.
@@ -122,7 +126,7 @@ const Hero = () => {
                 textTransform="uppercase"
                 cursor="pointer"
                 bg="transparent"
-                _hover={{ bg: "#c8a97e", color: bg }}
+                _hover={{ bg: "accent", color: bg }}
                 transition="all 0.3s ease"
                 onClick={() => scrollTo("projects")}
               >
