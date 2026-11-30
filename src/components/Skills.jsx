@@ -9,16 +9,20 @@ const ease = [0.22, 1, 0.36, 1];
 const FRONTEND = [
   { name: "React.js", level: "Expert" },
   { name: "JavaScript (ES6+)", level: "Expert" },
-  { name: "HTML5 / CSS3", level: "Expert" },
   { name: "TypeScript", level: "Proficient" },
+  { name: "HTML5 / CSS3", level: "Expert" },
   { name: "Framer Motion", level: "Proficient" },
+  { name: "Three.js / WebGL", level: "Proficient" },
+  { name: "Chakra UI / Tailwind CSS", level: "Expert" },
 ];
 
 const TOOLS = [
-  { name: "Node.js", level: "Proficient" },
+  { name: "Node.js / Express", level: "Proficient" },
+  { name: "LLM agents (Claude API, MCP)", level: "Proficient" },
   { name: "MongoDB", level: "Intermediate" },
+  { name: "Vite", level: "Proficient" },
+  { name: "Vitest / Testing Library", level: "Proficient" },
   { name: "Git / GitHub", level: "Expert" },
-  { name: "Chakra UI", level: "Expert" },
   { name: "Vercel / Netlify", level: "Proficient" },
 ];
 
@@ -54,7 +58,7 @@ const SkillRow = ({ name, level, delay, isInView, rowBorder, textDefault, levelD
           fontSize="9px"
           letterSpacing="0.2em"
           textTransform="uppercase"
-          color={hovered ? "#c8a97e" : levelDefault}
+          color={hovered ? "accent" : levelDefault}
           transition="color 0.25s ease"
         >
           {level}
@@ -62,7 +66,7 @@ const SkillRow = ({ name, level, delay, isInView, rowBorder, textDefault, levelD
       </Flex>
       <Box
         h="1px"
-        bg="#c8a97e"
+        bg="accent"
         width={hovered ? "100%" : "0%"}
         transition="width 0.4s cubic-bezier(0.22, 1, 0.36, 1)"
       />
@@ -77,11 +81,11 @@ const Skills = () => {
   const bg = useColorModeValue("#f2f1ee", "#080808");
   const dividerLine = useColorModeValue("#e8e4de", "#161616");
   const rowBorder = useColorModeValue("#e2dfd9", "#161616");
-  const catLabel = useColorModeValue("#c0bcb8", "#3a3a3a");
+  const catLabel = "fg.subtle";
   const headingPrimary = useColorModeValue("#0c0c0c", "#f5f5f5");
   const textDefault = useColorModeValue("#4a4a4a", "#c0c0c0");
   const textHover = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const levelDefault = useColorModeValue("#bbb", "#3a3a3a");
+  const levelDefault = "fg.subtle";
 
   return (
     <Box id="skills" py={{ base: 24, md: 36 }} px={{ base: 6, md: 10 }} bg={bg} ref={ref}>
@@ -98,10 +102,10 @@ const Skills = () => {
               fontSize="11px"
               letterSpacing="0.25em"
               textTransform="uppercase"
-              color="#c8a97e"
+              color="accent"
               flexShrink={0}
             >
-              [ 02 / Skills ]
+              [ 03 / Skills ]
             </Text>
             <Box flex={1} h="1px" bg={dividerLine} />
           </HStack>
@@ -114,7 +118,7 @@ const Skills = () => {
             letterSpacing="-0.01em"
           >
             Technologies I{" "}
-            <Text as="span" fontStyle="italic" color="#c8a97e">
+            <Text as="span" fontStyle="italic" color="accent">
               work with.
             </Text>
           </Text>
