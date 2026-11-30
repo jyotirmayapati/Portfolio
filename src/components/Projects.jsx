@@ -4,14 +4,33 @@ import { motion, useInView } from "framer-motion";
 import project1 from "../asserts/project-1.png";
 import project2 from "../asserts/project-2.png";
 import project3 from "../asserts/project-3.png";
+import projectAgentic from "../asserts/project-agentic.jpg";
+import projectPrecast from "../asserts/project-precast.jpg";
 
 const MotionBox = motion(Box);
 
 const ease = [0.22, 1, 0.36, 1];
 
+// `link` and `github` are optional: a row with neither is shown but not clickable,
+// and `badge` replaces the GH link (e.g. for a private repository).
 const PROJECTS = [
   {
-    number: "01",
+    title: "Report Explainer",
+    description:
+      "AI agent that explains health reports in plain words: tool-calling loop, safety checks in code, cited answers, evals.",
+    tech: ["TypeScript", "Claude API", "Node.js", "React"],
+    badge: "Private",
+    image: projectAgentic,
+  },
+  {
+    title: "Hiperstructures",
+    description:
+      "Precast concrete site with a scroll-built Three.js construction scene, 360° product viewers and a carbon calculator.",
+    tech: ["React", "Three.js", "TypeScript"],
+    badge: "Private",
+    image: projectPrecast,
+  },
+  {
     title: "EcomExpress24",
     description: "E-commerce platform with authentication, product catalog, cart, and payment.",
     tech: ["React", "Node.js", "MongoDB"],
@@ -20,7 +39,6 @@ const PROJECTS = [
     image: project2,
   },
   {
-    number: "02",
     title: "Zappos Clone",
     description: "Full-stack clone of Zappos with frontend and backend authentication system.",
     tech: ["React", "Node.js", "CSS"],
@@ -29,7 +47,6 @@ const PROJECTS = [
     image: project1,
   },
   {
-    number: "03",
     title: "Sephora Clone",
     description: "Beauty e-commerce clone with login, signup, and full cart functionality.",
     tech: ["React", "Node.js", "MongoDB"],
@@ -39,10 +56,11 @@ const PROJECTS = [
   },
 ];
 
-const ProjectRow = ({ project, delay, isInView, rowBorder, numColor, titleDefault, descColor, pillBorder, pillText, ghColor, ghHover }) => {
+const ProjectRow = ({ project, number, delay, isInView, rowBorder, numColor, titleDefault, descColor, pillBorder, pillText, ghColor, ghHover }) => {
   const [hovered, setHovered] = useState(false);
   const [imgPos, setImgPos] = useState({ x: 0, y: 0 });
   const rowRef = useRef(null);
+  const href = project.link || project.github;
 
   const handleMouseMove = (e) => {
     if (!rowRef.current) return;
@@ -61,11 +79,11 @@ const ProjectRow = ({ project, delay, isInView, rowBorder, numColor, titleDefaul
       py={8}
       position="relative"
       overflow="hidden"
-      cursor="pointer"
+      cursor={href ? "pointer" : "default"}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onMouseMove={handleMouseMove}
-      onClick={() => window.open(project.link, "_blank")}
+      onClick={href ? () => window.open(href, "_blank", "noopener,noreferrer") : undefined}
     >
       <Flex align="center" justify="space-between" gap={6}>
         <HStack spacing={{ base: 5, md: 10 }} align="center" flex={1} minW={0}>
@@ -76,7 +94,7 @@ const ProjectRow = ({ project, delay, isInView, rowBorder, numColor, titleDefaul
             letterSpacing="0.1em"
             flexShrink={0}
           >
-            {project.number}
+            {number}
           </Text>
           <VStack align="flex-start" spacing={1} minW={0}>
             <Text
@@ -120,20 +138,31 @@ const ProjectRow = ({ project, delay, isInView, rowBorder, numColor, titleDefaul
               {t}
             </Text>
           ))}
-          <Text
-            fontFamily="'JetBrains Mono', monospace"
-            fontSize="10px"
-            color={ghColor}
-            ml={3}
-            _hover={{ color: ghHover }}
-            transition="color 0.25s"
-            onClick={(e) => {
-              e.stopPropagation();
-              window.open(project.github, "_blank");
-            }}
-          >
-            GH →
-          </Text>
+          {project.github ? (
+            <Text
+              fontFamily="'JetBrains Mono', monospace"
+              fontSize="10px"
+              color={ghColor}
+              ml={3}
+              _hover={{ color: ghHover }}
+              transition="color 0.25s"
+              onClick={(e) => {
+                e.stopPropagation();
+                window.open(project.github, "_blank", "noopener,noreferrer");
+              }}
+            >
+              GH →
+            </Text>
+          ) : project.badge ? (
+            <Text
+              fontFamily="'JetBrains Mono', monospace"
+              fontSize="10px"
+              color={ghColor}
+              ml={3}
+            >
+              {project.badge}
+            </Text>
+          ) : null}
         </HStack>
       </Flex>
 
@@ -211,8 +240,9 @@ const Projects = () => {
         <Box>
           {PROJECTS.map((project, i) => (
             <ProjectRow
-              key={project.number}
+              key={project.title}
               project={project}
+              number={String(i + 1).padStart(2, "0")}
               delay={0.08 + i * 0.08}
               isInView={isInView}
               rowBorder={rowBorder}
