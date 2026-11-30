@@ -27,6 +27,7 @@ const PROJECTS = [
     description:
       "Precast concrete site with a scroll-built Three.js construction scene, 360° product viewers and a carbon calculator.",
     tech: ["React", "Three.js", "TypeScript"],
+    link: "https://dsinetiles.netlify.app/",
     badge: "Private",
     image: projectPrecast,
   },
