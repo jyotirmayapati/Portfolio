@@ -3,28 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jyotirmaya Pati — Frontend & Full-Stack Developer</title>
-    <meta
-      name="description"
-      content="Jyotirmaya Pati builds interfaces that feel considered: AI agents, interactive 3D on the web, and full-stack React applications."
-    />
+    <!-- Title, description, canonical and social preview tags are written per page by vite.config.js -->
+    <!--page-meta-->
     <meta name="author" content="Jyotirmaya Pati" />
-    <meta name="theme-color" content="#0a0a0a" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Jyotirmaya Pati — Portfolio" />
-    <meta
-      property="og:description"
-      content="AI agents, interactive 3D on the web, and full-stack React applications."
-    />
-    <link rel="icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
-    />
+    <!-- Apply the saved (or system) theme before first paint so the page never flashes the wrong colours.
+         Uses the same storage key as Chakra UI's colour mode manager. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("chakra-ui-color-mode");
+          var system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          var mode = saved === "light" || saved === "dark" ? saved : system;
+          var root = document.documentElement;
+          root.dataset.theme = mode;
+          root.style.colorScheme = mode;
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html[data-theme="light"] body { background: #f8f7f4; }
+      html[data-theme="dark"] body { background: #0a0a0a; }
+    </style>
   </head>
   <body>
     <noscript>This site needs JavaScript to run.</noscript>

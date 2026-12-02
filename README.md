@@ -7,9 +7,13 @@ Built with React 18, Chakra UI and Framer Motion, bundled with Vite and tested w
 ## What's in it
 
 - **Home** (`/`): intro, about, selected work, skills and contact.
-- **Case studies** (`/work/:slug`): one page per featured project, driven by `src/data/projects.js`.
-- **Accessibility**: semantic headings and landmarks, a skip link, real links for every navigation target, labelled form fields, visible keyboard focus, and text colours that pass WCAG AA in both themes (see the semantic tokens in `src/theme/Theme.jsx`). Animations respect the OS "reduce motion" setting.
-- **Hover previews** follow the cursor using Framer Motion values and a spring, so the row doesn't re-render on every mouse move. Previews are short muted videos from `public/videos/`, played only while hovered.
+- **Case studies** (`/work/:slug`): one page per featured project, driven by `src/data/projects.js`. A sticky contents bar tracks the current section and reading progress. Report Explainer has a scroll-driven walkthrough of one real question going through the pipeline.
+- **Styleguide** (`/styleguide`): the colour tokens, contrast ratios, type scale, motion and components, read live from `src/theme/Theme.jsx`.
+- **Page transitions**: project titles and media morph between the list and the case study (View Transitions API, with a plain navigation fallback). The theme switch grows as a circle from the toggle.
+- **Command menu**: press ⌘K / Ctrl K to jump to any section or case study, switch theme or copy the email address. It is an ARIA combobox with full keyboard support.
+- **Contact form**: inline validation, sending/sent/error states, sent through Formspree (see below).
+- **Accessibility**: semantic headings and landmarks, a skip link, real links for every navigation target, labelled form fields, 44px touch targets, visible keyboard focus, and colours that pass WCAG AA in both themes (checked by a test). Every animation respects the OS "reduce motion" setting.
+- **Link previews**: the build writes a static HTML file per route with its own title, description and `og:image`, so LinkedIn and Slack previews are correct without running JavaScript.
 
 ## Run it
 
@@ -21,10 +25,20 @@ npm run build     # production build in build/
 npm run preview   # serve the build locally
 ```
 
+## Contact form setup
+
+The form posts to [Formspree](https://formspree.io). Create a form there, then set its ID as an environment variable (in Vercel: Project → Settings → Environment Variables):
+
+```
+VITE_FORMSPREE_ID=yourFormId
+```
+
+Without it, the form falls back to opening the visitor's mail app with the message filled in.
+
 ## Editing content
 
-- Projects and case studies: `src/data/projects.js`
-- Skills: `src/components/Skills.jsx`
-- Contact email: `CONTACT_EMAIL` in `src/components/Contact.jsx`
-
-`vercel.json` rewrites every path to `index.html`, so case study URLs work when opened directly.
+- Projects, case studies and the pipeline walkthrough: `src/data/projects.js`
+- Skills and where each was used: `src/components/Skills.jsx`
+- Email, social links, site URL and section list: `src/lib/site.js`
+- Colours, type and motion: `src/theme/Theme.jsx`
+- Page titles and preview images: `src/lib/meta.js` (images live in `public/og/`)
