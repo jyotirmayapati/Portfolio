@@ -1,66 +1,56 @@
 import { useRef, useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
-import { Box, Flex, Text, HStack, VStack, LinkBox, LinkOverlay, Link, useColorModeValue } from "@chakra-ui/react";
-import { motion, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { Link as RouterLink, useLocation } from "react-router-dom";
+import { Box, Flex, HStack, Link, LinkBox, LinkOverlay, Text, VStack } from "@chakra-ui/react";
+import { useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { FEATURED, EARLIER } from "../data/projects";
+import { MOTION } from "../theme/Theme";
+import { useTransitionLink, vtName } from "../lib/viewTransition";
+import { Em, Label, MotionBox, Pill, Reveal, Section, SectionHeader } from "./ui";
 
-const MotionBox = motion(Box);
+// The preview keeps the recording's own shape, so nothing is cropped
+const PREVIEW_W = 280;
+const PREVIEW_GAP = 16;
+const previewHeight = (project) => {
+  const { w, h } = project.mediaSize ?? { w: 960, h: 612 };
+  return Math.round((PREVIEW_W * h) / w);
+};
 
-const ease = [0.22, 1, 0.36, 1];
-
-const PREVIEW_W = 260;
-const PREVIEW_H = 166;
-
-const Pill = ({ children, borderColor }) => (
-  <Text
-    as="li"
-    listStyleType="none"
-    fontFamily="'JetBrains Mono', monospace"
-    fontSize="9px"
-    letterSpacing="0.18em"
-    textTransform="uppercase"
-    color="fg.subtle"
-    border="1px solid"
-    borderColor={borderColor}
-    px={3}
-    py="5px"
-  >
-    {children}
-  </Text>
-);
+// Phones, and tablets without a mouse, can't hover: they get an inline image instead
+const TOUCH = "@media (hover: none), (max-width: 47.99em)";
 
 // The cursor position lives in motion values, so following the mouse
 // moves the preview without re-rendering the row.
-const FeaturedRow = ({ project, number, delay, isInView, rowBorder, titleDefault, pillBorder }) => {
+const FeaturedRow = ({ project, number, delay, skipReveal }) => {
   const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();
   const videoRef = useRef(null);
+  const openCaseStudy = useTransitionLink(`/work/${project.slug}`);
   const x = useMotionValue(0);
-  const y = useMotionValue(0);
   const spring = { stiffness: 350, damping: 32, mass: 0.4 };
   const springX = useSpring(x, spring);
-  const springY = useSpring(y, spring);
 
-  // Centre the preview on the cursor, kept inside the row's width so it never causes sideways scrolling
+  const previewH = previewHeight(project);
+
+  // The preview rides just above the hovered row and follows the cursor sideways,
+  // so it never covers the title or tagline you're pointing at. It stays inside the
+  // row's width so it never causes sideways scrolling.
   const follow = (e, instant) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const px = Math.min(Math.max(e.clientX - rect.left - PREVIEW_W / 2, 0), rect.width - PREVIEW_W);
-    const py = e.clientY - rect.top - PREVIEW_H / 2;
     x.set(px);
-    y.set(py);
-    if (instant) {
-      springX.jump(px);
-      springY.jump(py);
-    }
+    if (instant) springX.jump(px);
   };
 
-  const handleMouseMove = (e) => follow(e, false);
-
   const handleEnter = (e) => {
+    if (e.pointerType === "touch") return;
     // Start where the cursor is instead of sliding in from the last position
     follow(e, true);
     setHovered(true);
-    if (!reduceMotion) videoRef.current?.play().catch(() => {});
+    const video = videoRef.current;
+    if (video && !reduceMotion) {
+      if (project.previewStart && video.currentTime < project.previewStart) video.currentTime = project.previewStart;
+      video.play().catch(() => {});
+    }
   };
 
   const handleLeave = () => {
@@ -69,109 +59,114 @@ const FeaturedRow = ({ project, number, delay, isInView, rowBorder, titleDefault
   };
 
   return (
-    <MotionBox
-      position="relative"
-      zIndex={hovered ? 2 : 1}
-      initial={{ opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay, ease }}
-    >
+    <Reveal as="li" listStyleType="none" position="relative" zIndex={hovered ? 2 : 1} delay={delay} y={20} skip={skipReveal}>
       <LinkBox
         as="article"
+        data-group
         borderTop="1px solid"
-        borderColor={rowBorder}
-        py={8}
+        borderColor="border.default"
+        py={{ base: 7, md: 8 }}
         position="relative"
-        onMouseEnter={handleEnter}
-        onMouseLeave={handleLeave}
-        onMouseMove={handleMouseMove}
+        onPointerEnter={handleEnter}
+        onPointerLeave={handleLeave}
+        onPointerMove={(e) => hovered && follow(e, false)}
       >
-        <Flex align="center" justify="space-between" gap={6}>
-          <HStack spacing={{ base: 5, md: 10 }} align="center" flex={1} minW={0}>
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="11px"
-              color="fg.subtle"
-              letterSpacing="0.1em"
-              flexShrink={0}
-              aria-hidden="true"
-            >
+        <Flex align={{ base: "flex-start", md: "center" }} justify="space-between" gap={{ base: 5, md: 6 }} direction={{ base: "column", md: "row" }}>
+          <HStack spacing={{ base: 4, md: 10 }} align="baseline" flex={1} minW={0}>
+            <Text fontFamily="mono" fontSize="12px" color="fg.subtle" letterSpacing="0.1em" flexShrink={0} aria-hidden="true">
               {number}
             </Text>
-            <VStack align="flex-start" spacing={1} minW={0}>
+            <VStack align="flex-start" spacing={2} minW={0}>
               <Text
                 as="h3"
-                fontFamily="'Playfair Display', serif"
-                fontSize={{ base: "26px", md: "40px", lg: "52px" }}
-                fontWeight="400"
-                color={hovered ? "accent" : titleDefault}
+                fontFamily="heading"
+                fontSize={{ base: "34px", md: "40px", lg: "52px" }}
+                fontWeight={400}
+                color={hovered ? "accent" : "fg.default"}
                 letterSpacing="-0.02em"
-                lineHeight="1"
+                lineHeight="1.05"
                 transition="color 0.3s ease"
-                noOfLines={1}
+                sx={{ viewTransitionName: vtName("title", project.slug) }}
               >
-                <LinkOverlay as={RouterLink} to={`/work/${project.slug}`}>
+                <LinkOverlay as={RouterLink} to={`/work/${project.slug}`} onClick={openCaseStudy}>
                   {project.title}
                 </LinkOverlay>
               </Text>
-              <Text
-                fontFamily="'Inter', sans-serif"
-                fontSize="13px"
-                color="fg.subtle"
-                fontWeight="300"
-                display={{ base: "none", md: "block" }}
-              >
+              <Text fontSize="14px" color="fg.subtle" fontWeight={300} lineHeight={1.6} maxW="560px">
                 {project.tagline}
               </Text>
             </VStack>
           </HStack>
 
-          <HStack spacing={3} flexShrink={0} display={{ base: "none", md: "flex" }}>
-            <HStack as="ul" spacing={3} m={0} p={0} aria-label="Built with">
+          <Flex gap={3} flexShrink={0} align="center" wrap="wrap" pl={{ base: 9, md: 0 }}>
+            <HStack as="ul" spacing={2} m={0} p={0} aria-label="Built with" flexWrap="wrap" rowGap={2}>
               {project.tech.map((t) => (
-                <Pill key={t} borderColor={pillBorder}>
-                  {t}
-                </Pill>
+                <Pill key={t}>{t}</Pill>
               ))}
             </HStack>
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="10px"
-              color={hovered ? "accent" : "fg.subtle"}
-              ml={3}
-              transition="color 0.25s"
-              aria-hidden="true"
-            >
+            <Text fontFamily="mono" fontSize="12px" color={hovered ? "accent" : "fg.subtle"} ml={{ md: 3 }} transition="color 0.25s" aria-hidden="true">
               Case study →
             </Text>
-          </HStack>
+          </Flex>
         </Flex>
 
-        {/* Floating preview: decorative, mouse only */}
+        {/* Inline image for touch screens */}
+        <Box
+          display="none"
+          sx={{ [TOUCH]: { display: "block" }, viewTransitionName: vtName("media", project.slug) }}
+          mt={6}
+          ml={{ base: 0, md: 14 }}
+          border="1px solid"
+          borderColor="border.default"
+          overflow="hidden"
+          aria-hidden="true"
+        >
+          <img
+            src={project.image}
+            alt=""
+            width={960}
+            height={612}
+            loading="lazy"
+            decoding="async"
+            style={{ display: "block", width: "100%", height: "auto", aspectRatio: "960 / 612", objectFit: "cover" }}
+          />
+        </Box>
+
+        {/* Floating preview that follows the mouse: decorative */}
         <MotionBox
           aria-hidden="true"
           position="absolute"
-          top={0}
+          top={`${-previewH - PREVIEW_GAP}px`}
           left={0}
           pointerEvents="none"
           zIndex={10}
           w={`${PREVIEW_W}px`}
-          h={`${PREVIEW_H}px`}
+          h={`${previewH}px`}
+          transformOrigin="50% 100%"
           overflow="hidden"
           boxShadow="0 24px 72px rgba(0,0,0,0.35)"
-          display={{ base: "none", md: "block" }}
-          style={{ x: springX, y: springY }}
+          sx={{
+            [TOUCH]: { display: "none" },
+            // Only the visible preview takes part in the page transition
+            viewTransitionName: hovered ? vtName("media", project.slug) : "none",
+          }}
+          style={{ x: springX }}
           initial={false}
-          animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1 : 0.92 }}
-          transition={{ duration: 0.3, ease }}
+          animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1 : 0.92, y: hovered ? 0 : 12 }}
+          transition={{ duration: 0.3, ease: MOTION.ease }}
         >
           {project.video && !reduceMotion ? (
             <video
               ref={videoRef}
               src={project.video}
-              poster={project.image}
+              poster={project.previewPoster ?? project.poster ?? project.image}
               muted
-              loop
+              // Loop back to the interesting part rather than the very start
+              loop={!project.previewStart}
+              onEnded={(e) => {
+                e.currentTarget.currentTime = project.previewStart ?? 0;
+                e.currentTarget.play().catch(() => {});
+              }}
               playsInline
               preload="none"
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
@@ -181,7 +176,7 @@ const FeaturedRow = ({ project, number, delay, isInView, rowBorder, titleDefault
           )}
         </MotionBox>
       </LinkBox>
-    </MotionBox>
+    </Reveal>
   );
 };
 
@@ -190,53 +185,38 @@ const ExternalLink = ({ href, children, label }) => (
     href={href}
     isExternal
     aria-label={label}
-    fontFamily="'JetBrains Mono', monospace"
-    fontSize="10px"
+    textStyle="label"
     letterSpacing="0.12em"
-    textTransform="uppercase"
-    color="fg.subtle"
     _hover={{ color: "accent" }}
     transition="color 0.25s"
+    py={3}
   >
     {children}
   </Link>
 );
 
-const EarlierWork = ({ isInView, rowBorder, titleDefault }) => (
-  <MotionBox
-    mt={{ base: 16, md: 24 }}
-    initial={{ opacity: 0, y: 16 }}
-    animate={isInView ? { opacity: 1, y: 0 } : {}}
-    transition={{ duration: 0.7, delay: 0.3, ease }}
-  >
-    <Text
-      as="h3"
-      fontFamily="'JetBrains Mono', monospace"
-      fontSize="10px"
-      letterSpacing="0.22em"
-      textTransform="uppercase"
-      color="fg.subtle"
-      mb={4}
-    >
+const EarlierWork = () => (
+  <Reveal mt={{ base: 16, md: 24 }} y={16} delay={0.2}>
+    <Label as="h3" id="earlier-work" mb={4} scrollMarginTop="100px">
       Earlier work
-    </Text>
-    <Box as="ul" m={0} p={0}>
+    </Label>
+    <Box as="ul" m={0} p={0} borderBottom="1px solid" borderColor="border.default">
       {EARLIER.map((p) => (
         <Flex
           as="li"
           key={p.title}
           listStyleType="none"
           borderTop="1px solid"
-          borderColor={rowBorder}
-          py={5}
-          gap={{ base: 2, md: 8 }}
+          borderColor="border.default"
+          py={4}
+          gap={{ base: 1, md: 8 }}
           direction={{ base: "column", md: "row" }}
           align={{ base: "flex-start", md: "center" }}
         >
-          <Text fontFamily="'Inter', sans-serif" fontSize="17px" color={titleDefault} w={{ md: "200px" }} flexShrink={0}>
+          <Text fontSize="17px" color="fg.default" w={{ md: "200px" }} flexShrink={0}>
             {p.title}
           </Text>
-          <Text fontFamily="'Inter', sans-serif" fontSize="13px" fontWeight="300" color="fg.subtle" flex={1}>
+          <Text fontSize="14px" fontWeight={300} color="fg.subtle" flex={1}>
             {p.tagline}
           </Text>
           <HStack spacing={6} flexShrink={0}>
@@ -250,78 +230,34 @@ const EarlierWork = ({ isInView, rowBorder, titleDefault }) => (
         </Flex>
       ))}
     </Box>
-    <Box borderTop="1px solid" borderColor={rowBorder} />
-  </MotionBox>
+  </Reveal>
 );
 
 const Projects = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
-
-  const dividerLine = useColorModeValue("#e8e4de", "#161616");
-  const rowBorder = useColorModeValue("#e2dfd9", "#1c1c1c");
-  const headingPrimary = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const titleDefault = useColorModeValue("#0c0c0c", "#f0f0f0");
-  const pillBorder = useColorModeValue("#d8d4ce", "#2a2a2a");
+  // Arriving from a case study through a page transition: show rows immediately
+  // so the morphing title has somewhere visible to land
+  const skipReveal = Boolean(useLocation().state?.vt);
 
   return (
-    <Box as="section" id="projects" aria-labelledby="projects-heading" py={{ base: 24, md: 36 }} px={{ base: 6, md: 10 }} ref={ref}>
-      <Box maxW="1280px" mx="auto">
-        <MotionBox
-          initial={{ opacity: 0, y: 16 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease }}
-          mb={16}
-        >
-          <HStack spacing={5} align="center" mb={10}>
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="11px"
-              letterSpacing="0.25em"
-              textTransform="uppercase"
-              color="accent"
-              flexShrink={0}
-            >
-              [ 02 / Work ]
-            </Text>
-            <Box flex={1} h="1px" bg={dividerLine} />
-          </HStack>
-          <Text
-            as="h2"
-            id="projects-heading"
-            fontFamily="'Playfair Display', serif"
-            fontSize={{ base: "34px", md: "50px" }}
-            fontWeight="400"
-            color={headingPrimary}
-            lineHeight="1.18"
-            letterSpacing="-0.01em"
-          >
-            Selected{" "}
-            <Text as="span" fontStyle="italic" color="accent">
-              projects.
-            </Text>
-          </Text>
-        </MotionBox>
+    <Section id="projects" labelledBy="projects-heading">
+      <SectionHeader index="02" label="Work" id="projects-heading" skipReveal={skipReveal}>
+        Selected <Em>projects.</Em>
+      </SectionHeader>
 
-        <Box>
-          {FEATURED.map((project, i) => (
-            <FeaturedRow
-              key={project.slug}
-              project={project}
-              number={String(i + 1).padStart(2, "0")}
-              delay={0.08 + i * 0.08}
-              isInView={isInView}
-              rowBorder={rowBorder}
-              titleDefault={titleDefault}
-              pillBorder={pillBorder}
-            />
-          ))}
-          <Box borderTop="1px solid" borderColor={rowBorder} />
-        </Box>
-
-        <EarlierWork isInView={isInView} rowBorder={rowBorder} titleDefault={titleDefault} />
+      <Box as="ul" m={0} p={0} borderBottom="1px solid" borderColor="border.default">
+        {FEATURED.map((project, i) => (
+          <FeaturedRow
+            key={project.slug}
+            project={project}
+            number={String(i + 1).padStart(2, "0")}
+            delay={0.08 + i * 0.08}
+            skipReveal={skipReveal}
+          />
+        ))}
       </Box>
-    </Box>
+
+      <EarlierWork />
+    </Section>
   );
 };
 

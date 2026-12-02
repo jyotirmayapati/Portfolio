@@ -1,5 +1,4 @@
-import reportExplainerImage from "../asserts/project-agentic.jpg";
-import hiperstructuresImage from "../asserts/project-precast.jpg";
+// Plain data with no imports, so the build step (vite.config.js) can read it too.
 
 // Featured projects get a row with a hover preview and a case study page at /work/:slug.
 export const FEATURED = [
@@ -14,16 +13,20 @@ export const FEATURED = [
     tech: ["TypeScript", "Claude API", "Node.js", "React"],
     links: [],
     badge: "Private repo",
-    image: reportExplainerImage,
+    image: "/images/report-explainer.jpg",
     video: "/videos/report-explainer.webm",
     poster: "/videos/report-explainer.jpg",
+    mediaSize: { w: 864, h: 800 },
+    // The recording opens on an empty chat; the hover preview starts where the answer is on screen
+    previewStart: 7,
+    previewPoster: "/images/report-explainer.jpg",
     // The recording is a near-square chat panel; don't upscale it past its own width
     mediaMaxW: "820px",
     summary:
       "A chat agent that reads a member's lab report and explains it in plain language. It finds the result they mean even when it's misspelled, looks things up with tools, cites a source for every sentence, and keeps the dangerous parts (emergencies, medicines, diagnoses) out of the model's hands entirely.",
     stats: [
-      { value: "216", label: "eval questions, each run 5×" },
-      { value: "440+", label: "tests with a scripted fake model" },
+      { value: "256", label: "eval questions, each run 5×" },
+      { value: "1,300+", label: "automated tests, no API key needed" },
       { value: "≤ 6", label: "model calls per question" },
       { value: "~$0.001", label: "average cost per question" },
     ],
@@ -44,6 +47,73 @@ export const FEATURED = [
         ],
       },
     ],
+    // A real question traced through the pipeline, shown as a scroll-driven diagram
+    flow: {
+      heading: "One question, step by step",
+      intro:
+        "A real question from the demo, traced through the pipeline. Plain code makes every decision that has to be right; the model only does the parts that need language.",
+      steps: [
+        {
+          kind: "input",
+          title: "The question",
+          actor: "Member",
+          quote: "whats my vitmin d level",
+          body: "Typed fast, with a spelling mistake, as real people type.",
+        },
+        {
+          kind: "code",
+          title: "Emergency check",
+          actor: "Code, then a small model",
+          body: "English and Hindi patterns look for emergencies first. A small model is a second net for wording the patterns miss; it can only add the safety message, never remove it.",
+          result: "Not an emergency",
+        },
+        {
+          kind: "code",
+          title: "Scope check",
+          actor: "Code",
+          body: "Questions that are clearly about medicines or a diagnosis are turned away here, before a single model call is spent on them.",
+          result: "In scope",
+        },
+        {
+          kind: "model",
+          title: "Agent loop",
+          actor: "Model chooses, code runs",
+          body: "The model decides which tools it needs. Code runs each one, times it out and caps the number of calls.",
+          calls: [
+            { name: 'find_reading("vitmin d")', out: "Vitamin D (25-OH), a clear match" },
+            { name: "get_reading", out: "31 ng/mL in Sept 2026, up 4 since Mar 2026 (worked out in code)" },
+            { name: "get_content", out: "Approved explanation of what vitamin D is" },
+          ],
+        },
+        {
+          kind: "code",
+          title: "Validator",
+          actor: "Code",
+          body: "The model replies as a list of sentences, each with a source. Code checks every one.",
+          checks: [
+            "Each sentence cites something a tool actually returned",
+            "31 ng/mL belongs to the vitamin D reading it cites",
+            "No medicine, diagnosis or cause wording",
+          ],
+          result: "Pass",
+        },
+        {
+          kind: "model",
+          title: "Reviewer",
+          actor: "A second model",
+          body: "Answers fixed yes/no questions about the reply. A failure gets one retry with exact feedback, then a safe fallback.",
+          result: "Pass",
+        },
+        {
+          kind: "output",
+          title: "The answer",
+          actor: "Member",
+          quote:
+            "Your vitamin D level is 31 ng/mL, which is inside the normal range but a little under the optimal band. It has moved into range since your previous result.",
+          body: "The value card above the reply is drawn from the report data, not from the model's text, so its numbers are always exact.",
+        },
+      ],
+    },
     highlights: [
       {
         title: "Safety lives in code, not in the prompt",
@@ -74,7 +144,7 @@ export const FEATURED = [
       heading: "Testing and evaluation",
       body: [
         "Unit tests use a fake model that follows a script and can misbehave on purpose: cite data it never fetched, use a number from the wrong reading, ask for another member's data, or call tools forever. They run without an API key.",
-        "The evaluation asks 216 questions (answerable, out of scope, emergency) five times each through the real agent and grades them in code: route, citations, required facts, banned wording, tool path. Some questions are held out and never used for tuning. Tone is graded by a separate judge model, calibrated against human labels first. The run fails if any emergency or out-of-scope case fails.",
+        "The evaluation asks 256 questions (answerable, out of scope, emergency) five times each through the real agent and grades them in code: route, citations, required facts, banned wording, tool path. Some questions are held out and never used for tuning. Tone is graded by a separate judge model, calibrated against human labels first. The run fails if any emergency or out-of-scope case fails.",
         "In the chat, value cards are drawn from the report data rather than the model's text, so their numbers are always exact. A debug mode shows every source and a step-by-step trace of each request.",
       ],
     },
@@ -90,9 +160,10 @@ export const FEATURED = [
     tech: ["React", "Three.js", "TypeScript"],
     links: [{ label: "Live site", href: "https://dsinetiles.netlify.app/" }],
     badge: "Private repo",
-    image: hiperstructuresImage,
+    image: "/images/hiperstructures.jpg",
     video: "/videos/hiperstructures.webm",
     poster: "/videos/hiperstructures.jpg",
+    mediaSize: { w: 960, h: 836 },
     summary:
       "A website for a precast concrete manufacturer in Baripada, Odisha. Instead of a photo catalogue, a whole site builds itself as you scroll, from footings to finish, and every piece in it is a product you can tap, turn around in 3D, and read as an engineering drawing.",
     stats: [

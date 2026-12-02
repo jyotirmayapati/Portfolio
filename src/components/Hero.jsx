@@ -1,39 +1,57 @@
-import { Box, Flex, Text, VStack, HStack, useColorModeValue } from "@chakra-ui/react";
-import { motion } from "framer-motion";
+import { Box, Flex, HStack, Text, VStack } from "@chakra-ui/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import myImage from "../asserts/Jyotirmaya.JPG";
-
-const MotionBox = motion(Box);
-
-const ease = [0.22, 1, 0.36, 1];
+import { MOTION } from "../theme/Theme";
+import { Button, Eyebrow, MotionBox, VisuallyHidden } from "./ui";
 
 const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 36 },
+  initial: { opacity: 0, y: 28 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.9, delay, ease },
+  transition: { duration: 0.9, delay, ease: MOTION.ease },
 });
 
-const Hero = () => {
-  const bg = useColorModeValue("#f8f7f4", "#0a0a0a");
-  const gridColor = useColorModeValue("rgba(0,0,0,0.035)", "rgba(255,255,255,0.025)");
-  const namePrimary = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const descColor = "fg.muted";
-  const offsetBorder = useColorModeValue("#dedad4", "#1e1e1e");
-  const photoOverlay = useColorModeValue("rgba(248,247,244,0.15)", "rgba(10,10,10,0.45)");
-  const scrollColor = "fg.subtle";
-  const btnOutlineColor = "accent";
-  const btnSecondaryColor = "fg.subtle";
-  const btnSecondaryHover = useColorModeValue("#0c0c0c", "#f5f5f5");
+// One line of the name. Each letter rises out of a clipped line, one after another.
+// Screen readers get the plain name from the h1's hidden text instead.
+const LetterLine = ({ text, delay, ...textProps }) => (
+  // textStyle on the clipping box too, so its em-based padding is sized to the 96px name
+  // and leaves room for the descenders of "J" and "y"
+  <Box as="span" display="block" textStyle="display" overflow="hidden" pb="0.25em" mb="-0.25em" aria-hidden="true">
+    <Text as="span" display="block" textStyle="display" whiteSpace="nowrap" {...textProps}>
+      {[...text].map((ch, i) => (
+        <motion.span
+          key={i}
+          style={{ display: "inline-block" }}
+          initial={{ y: "105%" }}
+          animate={{ y: "0%" }}
+          transition={{ duration: 0.9, delay: delay + i * 0.035, ease: MOTION.ease }}
+        >
+          {ch}
+        </motion.span>
+      ))}
+    </Text>
+  </Box>
+);
 
-  const scrollTo = (id) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+const scrollToSection = (id) => (e) => {
+  e.preventDefault();
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  window.history.replaceState(null, "", `#${id}`);
+};
+
+const Hero = () => {
+  const reduceMotion = useReducedMotion();
+  // Photo drifts slower than the page, its outline frame a little faster
+  const { scrollY } = useScroll();
+  const photoY = useTransform(scrollY, [0, 800], [0, reduceMotion ? 0 : 70]);
+  const frameY = useTransform(scrollY, [0, 800], [0, reduceMotion ? 0 : -30]);
 
   return (
-    <Box id="home" minH="100vh" pt="80px" position="relative" overflow="hidden" bg={bg}>
+    <Box id="home" minH="100svh" pt="64px" position="relative" overflow="hidden">
       {/* Subtle grid */}
       <Box
         position="absolute"
         inset={0}
-        backgroundImage={`linear-gradient(${gridColor} 1px, transparent 1px), linear-gradient(90deg, ${gridColor} 1px, transparent 1px)`}
+        backgroundImage="linear-gradient(var(--chakra-colors-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--chakra-colors-grid-line) 1px, transparent 1px)"
         backgroundSize="72px 72px"
         pointerEvents="none"
       />
@@ -42,145 +60,77 @@ const Hero = () => {
         maxW="1280px"
         mx="auto"
         px={{ base: 6, md: 10 }}
-        minH="calc(100vh - 80px)"
-        align="center"
+        minH="calc(100svh - 64px)"
+        align={{ base: "flex-start", lg: "center" }}
         justify="space-between"
-        direction={{ base: "column-reverse", lg: "row" }}
+        direction={{ base: "column", lg: "row" }}
         gap={{ base: 14, lg: 0 }}
+        pt={{ base: 14, lg: 0 }}
         pb={{ base: 20, lg: 0 }}
+        position="relative"
       >
-        {/* Left */}
         <VStack align="flex-start" spacing={0} flex={1} maxW="560px">
           <MotionBox {...fadeUp(0)} mb={8}>
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="11px"
-              letterSpacing="0.28em"
-              textTransform="uppercase"
-              color="accent"
-            >
-              [ Frontend Developer ]
+            <Eyebrow letterSpacing="0.28em">[ Frontend Developer ]</Eyebrow>
+          </MotionBox>
+
+          <Box as="h1" mb={8} fontWeight={400}>
+            <VisuallyHidden>Jyotirmaya Pati</VisuallyHidden>
+            <LetterLine text="Jyotirmaya" delay={0.1} color="fg.default" />
+            <LetterLine text="Pati." delay={0.45} color="accent" fontStyle="italic" />
+          </Box>
+
+          <MotionBox {...fadeUp(0.6)} w="52px" h="1px" bg="border.strong" mb={8} />
+
+          <MotionBox {...fadeUp(0.68)} mb={10} maxW="420px">
+            <Text textStyle="body">
+              Crafting pixel-perfect, performant web experiences. Obsessed with interaction design, frontend
+              architecture, and products that feel as precise as they look.
             </Text>
           </MotionBox>
 
-          <VStack as="h1" align="flex-start" spacing={0} mb={8} fontWeight="400">
-            <MotionBox as="span" display="block" {...fadeUp(0.12)}>
-              <Text
-                as="span"
-                display="block"
-                fontFamily="'Playfair Display', serif"
-                fontSize={{ base: "58px", md: "80px", lg: "96px" }}
-                fontWeight="400"
-                lineHeight="0.95"
-                color={namePrimary}
-                letterSpacing="-0.025em"
-              >
-                Jyotirmaya
-              </Text>
-            </MotionBox>
-            <MotionBox as="span" display="block" {...fadeUp(0.22)}>
-              <Text
-                as="span"
-                display="block"
-                fontFamily="'Playfair Display', serif"
-                fontSize={{ base: "58px", md: "80px", lg: "96px" }}
-                fontWeight="400"
-                fontStyle="italic"
-                lineHeight="1.05"
-                color="accent"
-                letterSpacing="-0.025em"
-              >
-                Pati.
-              </Text>
-            </MotionBox>
-          </VStack>
-
-          <MotionBox {...fadeUp(0.36)} w="52px" h="1px" bg={useColorModeValue("#d8d5cf", "#252525")} mb={8} />
-
-          <MotionBox {...fadeUp(0.44)} mb={10} maxW="400px">
-            <Text
-              fontFamily="'Inter', sans-serif"
-              fontSize="16px"
-              lineHeight="1.85"
-              color={descColor}
-              fontWeight="300"
-            >
-              Crafting pixel-perfect, performant web experiences. Obsessed with
-              interaction design, frontend architecture, and products that feel
-              as precise as they look.
-            </Text>
-          </MotionBox>
-
-          <MotionBox {...fadeUp(0.52)}>
-            <HStack spacing={7} align="center">
-              <Box
-                as="button"
-                px={8}
-                py="13px"
-                border="1px solid"
-                borderColor={btnOutlineColor}
-                color={btnOutlineColor}
-                fontFamily="'JetBrains Mono', monospace"
-                fontSize="10px"
-                letterSpacing="0.22em"
-                textTransform="uppercase"
-                cursor="pointer"
-                bg="transparent"
-                _hover={{ bg: "accent", color: bg }}
-                transition="all 0.3s ease"
-                onClick={() => scrollTo("projects")}
-              >
-                View Work
-              </Box>
-              <Box
-                as="button"
-                color={btnSecondaryColor}
-                fontFamily="'JetBrains Mono', monospace"
-                fontSize="10px"
-                letterSpacing="0.22em"
-                textTransform="uppercase"
-                cursor="pointer"
-                bg="transparent"
-                border="none"
-                _hover={{ color: btnSecondaryHover }}
-                transition="color 0.25s"
-                onClick={() => scrollTo("contact")}
-              >
+          <MotionBox {...fadeUp(0.76)}>
+            <HStack spacing={8} align="center">
+              <Button as="a" href="#projects" variant="outline" onClick={scrollToSection("projects")}>
+                View work
+              </Button>
+              <Button as="a" href="#contact" variant="ghost" onClick={scrollToSection("contact")}>
                 Get in touch →
-              </Box>
+              </Button>
             </HStack>
           </MotionBox>
         </VStack>
 
-        {/* Right: Photo */}
+        {/* Photo */}
         <MotionBox
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.3, delay: 0.2, ease }}
+          transition={{ duration: 1.3, delay: 0.2, ease: MOTION.ease }}
           position="relative"
           flexShrink={0}
-          mt={{ base: 20, lg: 0 }}
+          alignSelf={{ base: "center", lg: "auto" }}
         >
-          <Box
-            position="relative"
-            w={{ base: "240px", md: "310px", lg: "370px" }}
-            h={{ base: "300px", md: "390px", lg: "470px" }}
-          >
-            <Box
+          <Box position="relative" w={{ base: "240px", md: "310px", lg: "370px" }} aspectRatio="370 / 470">
+            <MotionBox
               position="absolute"
               top="18px"
               right="-18px"
               w="100%"
               h="100%"
               border="1px solid"
-              borderColor={offsetBorder}
+              borderColor="border.strong"
               zIndex={0}
+              style={{ y: frameY }}
             />
-            <Box position="relative" zIndex={1} w="100%" h="100%" overflow="hidden">
+            <MotionBox position="relative" zIndex={1} w="100%" h="100%" overflow="hidden" style={{ y: photoY }}>
               <Box
                 as="img"
                 src={myImage}
                 alt="Jyotirmaya Pati"
+                width={800}
+                height={1100}
+                fetchpriority="high"
+                decoding="async"
                 w="100%"
                 h="100%"
                 objectFit="cover"
@@ -190,9 +140,10 @@ const Hero = () => {
               <Box
                 position="absolute"
                 inset={0}
-                bgGradient={`linear(to-t, ${photoOverlay} 0%, transparent 55%)`}
+                bgGradient="linear(to-t, blackAlpha.400 0%, transparent 55%)"
+                _light={{ bgGradient: "linear(to-t, whiteAlpha.200 0%, transparent 55%)" }}
               />
-            </Box>
+            </MotionBox>
           </Box>
         </MotionBox>
       </Flex>
@@ -210,22 +161,16 @@ const Hero = () => {
         flexDirection="column"
         alignItems="center"
         gap={2}
+        aria-hidden="true"
       >
-        <Text
-          fontFamily="'JetBrains Mono', monospace"
-          fontSize="9px"
-          letterSpacing="0.3em"
-          textTransform="uppercase"
-          color={scrollColor}
-        >
+        <Text textStyle="label" letterSpacing="0.3em">
           Scroll
         </Text>
-        <motion.div
-          animate={{ y: [0, 7, 0] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Box w="1px" h="44px" bgGradient={`linear(to-b, ${scrollColor}, transparent)`} />
-        </motion.div>
+        {!reduceMotion && (
+          <motion.div animate={{ y: [0, 7, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>
+            <Box w="1px" h="44px" bgGradient="linear(to-b, fg.subtle, transparent)" />
+          </motion.div>
+        )}
       </MotionBox>
     </Box>
   );

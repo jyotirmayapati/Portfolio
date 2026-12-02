@@ -1,185 +1,122 @@
-import { useRef, useState } from "react";
-import { Box, Flex, Text, HStack, useColorModeValue } from "@chakra-ui/react";
-import { motion, useInView } from "framer-motion";
+import { Link as RouterLink } from "react-router-dom";
+import { Box, Flex, HStack, Text } from "@chakra-ui/react";
+import { FEATURED } from "../data/projects";
+import { MOTION } from "../theme/Theme";
+import { Em, Label, Reveal, Section, SectionHeader } from "./ui";
 
-const MotionBox = motion(Box);
-
-const ease = [0.22, 1, 0.36, 1];
-
+// Where each skill was used, instead of a self-rated level.
+// Keys are featured project slugs, or "site" (this portfolio) / "earlier" (the earlier work list).
 const FRONTEND = [
-  { name: "React.js", level: "Expert" },
-  { name: "JavaScript (ES6+)", level: "Expert" },
-  { name: "TypeScript", level: "Proficient" },
-  { name: "HTML5 / CSS3", level: "Expert" },
-  { name: "Framer Motion", level: "Proficient" },
-  { name: "Three.js / WebGL", level: "Proficient" },
-  { name: "Chakra UI / Tailwind CSS", level: "Expert" },
+  { name: "React", usedIn: ["report-explainer", "hiperstructures", "site", "earlier"] },
+  { name: "TypeScript", usedIn: ["report-explainer", "hiperstructures"] },
+  { name: "Three.js / WebGL", usedIn: ["hiperstructures"] },
+  { name: "Framer Motion", usedIn: ["site"] },
+  { name: "Chakra UI / Tailwind CSS", usedIn: ["site", "hiperstructures"] },
+  { name: "Accessibility (WCAG AA)", usedIn: ["site"] },
+  { name: "JavaScript, HTML, CSS", usedIn: ["site", "earlier"] },
 ];
 
 const TOOLS = [
-  { name: "Node.js / Express", level: "Proficient" },
-  { name: "LLM agents (Claude API, MCP)", level: "Proficient" },
-  { name: "MongoDB", level: "Intermediate" },
-  { name: "Vite", level: "Proficient" },
-  { name: "Vitest / Testing Library", level: "Proficient" },
-  { name: "Git / GitHub", level: "Expert" },
-  { name: "Vercel / Netlify", level: "Proficient" },
+  { name: "LLM agents (Claude API, MCP)", usedIn: ["report-explainer"] },
+  { name: "Node.js / Express", usedIn: ["report-explainer", "earlier"] },
+  { name: "Vitest / Testing Library", usedIn: ["report-explainer", "site"] },
+  { name: "Vite", usedIn: ["report-explainer", "hiperstructures", "site"] },
+  { name: "MongoDB", usedIn: ["earlier"] },
+  { name: "Vercel / Netlify", usedIn: ["hiperstructures", "site"] },
 ];
 
-const SkillRow = ({ name, level, delay, isInView, rowBorder, textDefault, levelDefault, textHover, levelHover }) => {
-  const [hovered, setHovered] = useState(false);
+const PLACES = {
+  ...Object.fromEntries(FEATURED.map((p) => [p.slug, { label: p.title, to: `/work/${p.slug}` }])),
+  site: { label: "This site", to: "/styleguide" },
+  earlier: { label: "Earlier work", href: "#earlier-work" },
+};
 
+const PlaceLink = ({ place }) => {
+  const { label, to, href } = PLACES[place];
+  const linkProps = to ? { as: RouterLink, to } : { as: "a", href };
   return (
-    <MotionBox
-      initial={{ opacity: 0, x: -16 }}
-      animate={isInView ? { opacity: 1, x: 0 } : {}}
-      transition={{ duration: 0.65, delay, ease }}
-      borderTop="1px solid"
-      borderColor={rowBorder}
-      pt={5}
-      pb={5}
-      cursor="default"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+    <Text
+      {...linkProps}
+      fontSize="13px"
+      color="fg.subtle"
+      borderBottom="1px solid"
+      borderColor="border.strong"
+      py="2px"
+      _hover={{ color: "accent", borderColor: "accent" }}
+      transition="color 0.25s, border-color 0.25s"
+      whiteSpace="nowrap"
     >
-      <Flex justify="space-between" align="center" mb={3}>
-        <Text
-          fontFamily="'Inter', sans-serif"
-          fontSize={{ base: "18px", md: "22px" }}
-          fontWeight="300"
-          color={hovered ? textHover : textDefault}
-          letterSpacing="-0.01em"
-          transition="color 0.25s ease"
-        >
-          {name}
-        </Text>
-        <Text
-          fontFamily="'JetBrains Mono', monospace"
-          fontSize="9px"
-          letterSpacing="0.2em"
-          textTransform="uppercase"
-          color={hovered ? "accent" : levelDefault}
-          transition="color 0.25s ease"
-        >
-          {level}
-        </Text>
-      </Flex>
-      <Box
-        h="1px"
-        bg="accent"
-        width={hovered ? "100%" : "0%"}
-        transition="width 0.4s cubic-bezier(0.22, 1, 0.36, 1)"
-      />
-    </MotionBox>
+      {label}
+    </Text>
   );
 };
 
-const Skills = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
-
-  const bg = useColorModeValue("#f2f1ee", "#080808");
-  const dividerLine = useColorModeValue("#e8e4de", "#161616");
-  const rowBorder = useColorModeValue("#e2dfd9", "#161616");
-  const catLabel = "fg.subtle";
-  const headingPrimary = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const textDefault = useColorModeValue("#4a4a4a", "#c0c0c0");
-  const textHover = useColorModeValue("#0c0c0c", "#f5f5f5");
-  const levelDefault = "fg.subtle";
-
-  return (
-    <Box id="skills" py={{ base: 24, md: 36 }} px={{ base: 6, md: 10 }} bg={bg} ref={ref}>
-      <Box maxW="1280px" mx="auto">
-        <MotionBox
-          initial={{ opacity: 0, y: 16 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease }}
-          mb={16}
-        >
-          <HStack spacing={5} align="center" mb={10}>
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="11px"
-              letterSpacing="0.25em"
-              textTransform="uppercase"
-              color="accent"
-              flexShrink={0}
-            >
-              [ 03 / Skills ]
-            </Text>
-            <Box flex={1} h="1px" bg={dividerLine} />
-          </HStack>
-          <Text
-            fontFamily="'Playfair Display', serif"
-            fontSize={{ base: "34px", md: "50px" }}
-            fontWeight="400"
-            color={headingPrimary}
-            lineHeight="1.18"
-            letterSpacing="-0.01em"
-          >
-            Technologies I{" "}
-            <Text as="span" fontStyle="italic" color="accent">
-              work with.
-            </Text>
-          </Text>
-        </MotionBox>
-
-        <Flex direction={{ base: "column", lg: "row" }} gap={{ base: 12, lg: 16 }}>
-          <Box flex={1}>
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="9px"
-              letterSpacing="0.22em"
-              textTransform="uppercase"
-              color={catLabel}
-              mb={4}
-            >
-              Frontend
-            </Text>
-            {FRONTEND.map((skill, i) => (
-              <SkillRow
-                key={skill.name}
-                {...skill}
-                delay={0.06 + i * 0.06}
-                isInView={isInView}
-                rowBorder={rowBorder}
-                textDefault={textDefault}
-                textHover={textHover}
-                levelDefault={levelDefault}
-              />
-            ))}
-            <Box borderTop="1px solid" borderColor={rowBorder} />
+const SkillRow = ({ name, usedIn, delay }) => (
+  <Reveal as="li" listStyleType="none" delay={delay} x={-16} y={0} data-group borderTop="1px solid" borderColor="border.default" position="relative">
+    <Flex
+      justify="space-between"
+      align={{ base: "flex-start", md: "center" }}
+      direction={{ base: "column", md: "row" }}
+      gap={{ base: 2, md: 6 }}
+      py={5}
+    >
+      <Text
+        fontSize={{ base: "18px", md: "21px" }}
+        fontWeight={300}
+        color="fg.body"
+        _groupHover={{ color: "fg.default" }}
+        letterSpacing="-0.01em"
+        transition="color 0.25s ease"
+      >
+        {name}
+      </Text>
+      <HStack as="ul" m={0} p={0} spacing={4} flexWrap="wrap" aria-label={`${name} used in`}>
+        {usedIn.map((place) => (
+          <Box as="li" listStyleType="none" key={place}>
+            <PlaceLink place={place} />
           </Box>
+        ))}
+      </HStack>
+    </Flex>
+    <Box
+      position="absolute"
+      bottom={0}
+      left={0}
+      h="1px"
+      bg="accent"
+      w="0%"
+      _groupHover={{ w: "100%" }}
+      transition={`width 0.4s ${MOTION.easeCss}`}
+    />
+  </Reveal>
+);
 
-          <Box flex={1}>
-            <Text
-              fontFamily="'JetBrains Mono', monospace"
-              fontSize="9px"
-              letterSpacing="0.22em"
-              textTransform="uppercase"
-              color={catLabel}
-              mb={4}
-            >
-              Tools &amp; Backend
-            </Text>
-            {TOOLS.map((skill, i) => (
-              <SkillRow
-                key={skill.name}
-                {...skill}
-                delay={0.06 + i * 0.06}
-                isInView={isInView}
-                rowBorder={rowBorder}
-                textDefault={textDefault}
-                textHover={textHover}
-                levelDefault={levelDefault}
-              />
-            ))}
-            <Box borderTop="1px solid" borderColor={rowBorder} />
-          </Box>
-        </Flex>
-      </Box>
+const SkillList = ({ title, skills }) => (
+  <Box flex={1}>
+    <Label as="h3" mb={4}>
+      {title}
+    </Label>
+    <Box as="ul" m={0} p={0} borderBottom="1px solid" borderColor="border.default">
+      {skills.map((skill, i) => (
+        <SkillRow key={skill.name} {...skill} delay={0.04 + i * 0.05} />
+      ))}
     </Box>
-  );
-};
+  </Box>
+);
+
+const Skills = () => (
+  <Section id="skills" labelledBy="skills-heading" bg="bg.alt">
+    <SectionHeader index="03" label="Skills" id="skills-heading">
+      Technologies I <Em>work with.</Em>
+    </SectionHeader>
+    <Text textStyle="small" mt={-8} mb={12} maxW="520px">
+      No self-rated levels. Each one links to where I used it, so you can judge the work.
+    </Text>
+    <Flex direction={{ base: "column", lg: "row" }} gap={{ base: 12, lg: 16 }}>
+      <SkillList title="Frontend" skills={FRONTEND} />
+      <SkillList title="Tools & backend" skills={TOOLS} />
+    </Flex>
+  </Section>
+);
 
 export default Skills;
