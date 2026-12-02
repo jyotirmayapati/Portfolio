@@ -1,5 +1,5 @@
 import { Box, Flex, HStack, Text, VStack } from "@chakra-ui/react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import myImage from "../asserts/Jyotirmaya.JPG";
 import { MOTION } from "../theme/Theme";
 import { Button, Eyebrow, MotionBox, VisuallyHidden } from "./ui";
@@ -18,7 +18,7 @@ const LetterLine = ({ text, delay, ...textProps }) => (
   <Box as="span" display="block" textStyle="display" overflow="hidden" pb="0.25em" mb="-0.25em" aria-hidden="true">
     <Text as="span" display="block" textStyle="display" whiteSpace="nowrap" {...textProps}>
       {[...text].map((ch, i) => (
-        <motion.span
+        <m.span
           key={i}
           style={{ display: "inline-block" }}
           initial={{ y: "105%" }}
@@ -26,7 +26,7 @@ const LetterLine = ({ text, delay, ...textProps }) => (
           transition={{ duration: 0.9, delay: delay + i * 0.035, ease: MOTION.ease }}
         >
           {ch}
-        </motion.span>
+        </m.span>
       ))}
     </Text>
   </Box>
@@ -84,8 +84,8 @@ const Hero = () => {
 
           <MotionBox {...fadeUp(0.68)} mb={10} maxW="420px">
             <Text textStyle="body">
-              Crafting pixel-perfect, performant web experiences. Obsessed with interaction design, frontend
-              architecture, and products that feel as precise as they look.
+              I design and ship production React and TypeScript systems: a config-driven dashboard platform, a WebGL
+              product configurator, and an AI agent whose safety rules live in code.
             </Text>
           </MotionBox>
 
@@ -167,9 +167,9 @@ const Hero = () => {
           Scroll
         </Text>
         {!reduceMotion && (
-          <motion.div animate={{ y: [0, 7, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>
+          <m.div animate={{ y: [0, 7, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>
             <Box w="1px" h="44px" bgGradient="linear(to-b, fg.subtle, transparent)" />
-          </motion.div>
+          </m.div>
         )}
       </MotionBox>
     </Box>

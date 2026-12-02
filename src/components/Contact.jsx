@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Box, Flex, HStack, Spinner, Text, VStack } from "@chakra-ui/react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { FiCheck, FiCopy } from "react-icons/fi";
 import { CONTACT_EMAIL, SOCIALS } from "../lib/site";
 import { MOTION } from "../theme/Theme";
@@ -97,7 +97,7 @@ const FormField = ({ id, label, type = "text", placeholder, isTextarea, autoComp
 // A tick that draws itself in
 const DrawnCheck = () => (
   <Box as="svg" viewBox="0 0 52 52" w="52px" h="52px" aria-hidden="true">
-    <motion.circle
+    <m.circle
       cx="26"
       cy="26"
       r="25"
@@ -108,7 +108,7 @@ const DrawnCheck = () => (
       animate={{ pathLength: 1 }}
       transition={{ duration: 0.6, ease: MOTION.ease }}
     />
-    <motion.path
+    <m.path
       d="M15 27l7 7 15-16"
       fill="none"
       stroke="currentColor"
@@ -296,7 +296,7 @@ const CopyEmail = () => {
 
 const Contact = () => (
   <Section id="contact" labelledBy="contact-heading" bg="bg.alt">
-    <SectionHeader index="04" label="Contact" id="contact-heading">
+    <SectionHeader index="05" label="Contact" id="contact-heading">
       Let's build something <Em>together.</Em>
     </SectionHeader>
 

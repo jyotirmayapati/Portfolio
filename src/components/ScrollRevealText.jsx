@@ -1,11 +1,11 @@
 import { useRef } from "react";
 import { Text } from "@chakra-ui/react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 // One word whose opacity follows a slice of the paragraph's scroll progress
 const Word = ({ children, progress, range }) => {
   const opacity = useTransform(progress, range, [0.16, 1]);
-  return <motion.span style={{ opacity }}>{children}</motion.span>;
+  return <m.span style={{ opacity }}>{children}</m.span>;
 };
 
 // A paragraph that "reads itself in" word by word as it scrolls through the viewport.

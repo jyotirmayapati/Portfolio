@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box, Flex, Grid, HStack, Text, VStack, useColorMode } from "@chakra-ui/react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import Layout from "../components/Layout";
 import { Button, Em, Eyebrow, Label, Pill, Reveal, Section, SectionHeader } from "../components/ui";
 import { COLOR_TOKENS, CONTRAST_CHECKS, MOTION } from "../theme/Theme";
@@ -96,7 +96,7 @@ const MotionDemo = () => {
         <Box key={t.label}>
           <Label mb={2}>{t.label}</Label>
           <Box position="relative" h="24px" borderBottom="1px solid" borderColor="border.default">
-            <motion.div
+            <m.div
               key={run}
               initial={{ left: "0%" }}
               animate={{ left: "calc(100% - 16px)" }}

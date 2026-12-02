@@ -1,5 +1,5 @@
 import { Box, Flex, Grid, HStack, Text, VStack } from "@chakra-ui/react";
-import { motion, useSpring } from "framer-motion";
+import { m, useSpring } from "framer-motion";
 import { useEffect } from "react";
 import { useActiveSection } from "../../lib/hooks";
 import { MOTION } from "../../theme/Theme";
@@ -64,7 +64,7 @@ const Rail = ({ steps, slug, activeIndex }) => {
       <Box as="ol" listStyleType="none" m={0} p={0} position="relative">
         {/* Track and its fill, running through the node centres */}
         <Box position="absolute" left="7px" top="22px" bottom="22px" w="1px" bg="border.strong" aria-hidden="true">
-          <motion.div
+          <m.div
             style={{ scaleY: fill, transformOrigin: "50% 0", width: "100%", height: "100%", background: "var(--chakra-colors-accent)" }}
           />
         </Box>

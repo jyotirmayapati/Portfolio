@@ -16,6 +16,7 @@ export const SOCIALS = [
 // Sections on the home page, in order. The navbar, the command menu and scroll-spy all use this.
 export const SECTIONS = [
   { label: "About", id: "about" },
+  { label: "Experience", id: "experience" },
   { label: "Work", id: "projects" },
   { label: "Skills", id: "skills" },
   { label: "Contact", id: "contact" },

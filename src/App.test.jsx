@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { FEATURED, EARLIER } from "./data/projects";
+import { PROFESSIONAL, SOLO_PROJECTS } from "./data/resume";
 
 const renderAt = (path) =>
   render(
@@ -46,12 +47,21 @@ describe("home page", () => {
   it("has one h1, a labelled region per section, and labelled form fields", () => {
     renderAt("/");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    for (const name of [/love to use/i, /selected projects/i, /work with/i, /build something together/i]) {
+    for (const name of [/love to use/i, /professional work/i, /selected projects/i, /work with/i, /build something together/i]) {
       expect(screen.getByRole("region", { name })).toBeInTheDocument();
     }
     expect(screen.getByLabelText(/your name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toHaveAttribute("type", "email");
     expect(screen.getByLabelText(/^message/i).tagName).toBe("TEXTAREA");
+  });
+
+  it("shows professional work with a link to the full resume", () => {
+    renderAt("/");
+    const experience = screen.getByRole("region", { name: /professional work/i });
+    for (const product of PROFESSIONAL) {
+      expect(within(experience).getByRole("heading", { level: 3, name: product.title })).toBeInTheDocument();
+    }
+    expect(within(experience).getByRole("link", { name: /full resume/i })).toHaveAttribute("href", "/resume");
   });
 
   it("links skills to where they were used instead of rating them", () => {
@@ -154,9 +164,10 @@ describe("command menu", () => {
 });
 
 describe("case study pages", () => {
-  it.each(FEATURED.map((p) => [p.slug, p]))("renders /work/%s", (slug, p) => {
+  // Pages other than the home page load on demand, so these tests wait for them to appear
+  it.each(FEATURED.map((p) => [p.slug, p]))("renders /work/%s", async (slug, p) => {
     renderAt(`/work/${slug}`);
-    expect(screen.getByRole("heading", { level: 1, name: p.title })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: p.title })).toBeInTheDocument();
     const highlights = screen.getByRole("heading", { name: /engineering highlights/i }).closest("section");
     expect(within(highlights).getAllByRole("listitem")).toHaveLength(p.highlights.length);
     expect(screen.getByRole("link", { name: /all work/i })).toHaveAttribute("href", "/#projects");
@@ -167,28 +178,53 @@ describe("case study pages", () => {
     }
   });
 
-  it("walks through the Report Explainer pipeline step by step", () => {
+  it("walks through the Report Explainer pipeline step by step", async () => {
     const project = FEATURED.find((p) => p.flow);
     renderAt(`/work/${project.slug}`);
-    const walkthrough = screen.getByRole("region", { name: project.flow.heading });
+    const walkthrough = await screen.findByRole("region", { name: project.flow.heading });
     for (const step of project.flow.steps) {
       expect(within(walkthrough).getByRole("heading", { level: 3, name: step.title })).toBeInTheDocument();
     }
   });
 
-  it("shows a 404 for an unknown slug or path", () => {
-    renderAt("/work/nope");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/doesn't exist/i);
+  it("shows a 404 for an unknown slug or path", async () => {
+    const first = renderAt("/work/nope");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/doesn't exist/i);
+    first.unmount();
     renderAt("/some/where");
-    expect(screen.getAllByRole("heading", { level: 1 }).at(-1)).toHaveTextContent(/doesn't exist/i);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/doesn't exist/i);
   });
 });
 
 describe("styleguide", () => {
-  it("renders the tokens and passing contrast checks", () => {
+  it("renders the tokens and passing contrast checks", async () => {
     renderAt("/styleguide");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/system behind this site/i);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/system behind this site/i);
     expect(screen.queryByText(/^Fail/)).toBeNull();
     expect(screen.getAllByText(/^Pass/).length).toBeGreaterThan(0);
+  });
+});
+
+describe("resume", () => {
+  it("lists every role and project, links to the case studies, and can be printed", async () => {
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    renderAt("/resume");
+    expect(await screen.findByRole("heading", { level: 1, name: "Jyotirmaya Pati" })).toBeInTheDocument();
+    for (const entry of [...PROFESSIONAL, ...SOLO_PROJECTS]) {
+      const heading = screen.getByRole("heading", { level: 3, name: entry.title });
+      expect(within(heading.closest("article")).getAllByRole("listitem")).toHaveLength(entry.bullets.length);
+    }
+    const caseStudies = screen.getAllByRole("link", { name: /case study/i }).map((a) => a.getAttribute("href"));
+    expect(caseStudies).toEqual(FEATURED.map((p) => `/work/${p.slug}`));
+    fireEvent.click(screen.getByRole("button", { name: /print or save as pdf/i }));
+    expect(print).toHaveBeenCalledOnce();
+  });
+
+  it("gives an email address but no phone number", async () => {
+    renderAt("/resume");
+    const page = (await screen.findByRole("heading", { level: 1 })).closest("article");
+    expect(within(page).getByRole("link", { name: /@gmail\.com/ })).toHaveAttribute("href", expect.stringMatching(/^mailto:/));
+    expect(page.textContent).not.toMatch(/\+91|\d{5} ?\d{5}/);
   });
 });

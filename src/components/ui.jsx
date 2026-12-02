@@ -1,9 +1,9 @@
 import { forwardRef } from "react";
 import { Box, HStack, Text } from "@chakra-ui/react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { MOTION } from "../theme/Theme";
 
-export const MotionBox = motion(Box);
+export const MotionBox = m(Box);
 
 // Fades and lifts its children in the first time they scroll into view.
 // `skip` renders them in place, e.g. when arriving through a page transition.
@@ -36,6 +36,18 @@ export const SectionHeader = ({ index, label, id, children, skipReveal, mb = 16 
     </Text>
   </Reveal>
 );
+
+// Text where **double asterisks** mark a figure to show in a stronger weight
+export const Rich = ({ children }) =>
+  children.split("**").map((part, i) =>
+    i % 2 ? (
+      <Text as="strong" key={i} fontWeight={500} color="fg.default">
+        {part}
+      </Text>
+    ) : (
+      part
+    )
+  );
 
 // Italic accent phrase used at the end of headings
 export const Em = ({ children }) => (

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import { preloadPage } from "./pages";
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -38,14 +39,20 @@ export const useTransitionNavigate = () => {
   const navigate = useNavigate();
   return useCallback(
     (to) => {
-      if (!canTransition()) {
-        navigate(to);
-        return;
-      }
-      withViewTransition(() => {
-        flushSync(() => navigate(to, { state: { vt: true } }));
-        jumpTo(to);
-      });
+      const go = () => {
+        if (!canTransition()) {
+          navigate(to);
+          return;
+        }
+        withViewTransition(() => {
+          flushSync(() => navigate(to, { state: { vt: true } }));
+          jumpTo(to);
+        });
+      };
+      // Pages load on demand. Wait for the destination's code first, so the transition's
+      // "after" snapshot is the real page and not a loading state. If the fetch fails,
+      // navigate anyway and let the router show what it can.
+      preloadPage(to).then(go, go);
     },
     [navigate]
   );

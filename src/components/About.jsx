@@ -1,4 +1,5 @@
 import { Box, Flex, Text, VStack } from "@chakra-ui/react";
+import { EDUCATION, LOCATION } from "../data/resume";
 import ScrollRevealText from "./ScrollRevealText";
 import { Em, Label, Reveal, Section, SectionHeader } from "./ui";
 
@@ -35,8 +36,8 @@ const About = () => (
 
         <Reveal delay={0.1} maxW="520px">
           <Text textStyle="body">
-            With experience across the full JavaScript ecosystem, I specialise in React and modern tooling — always
-            chasing the balance of performance and aesthetics that makes a product feel crafted.
+            My day-to-day is production React and TypeScript in health-tech. I'm strongest in frontend architecture,
+            data-layer design and auth flows, with working knowledge of backend services, Docker and CI/CD.
           </Text>
         </Reveal>
       </VStack>
@@ -44,7 +45,10 @@ const About = () => (
       <VStack align="flex-start" spacing={7} w={{ base: "100%", lg: "320px" }} flexShrink={0}>
         <SidebarBlock label="Education" delay={0.1}>
           <Text fontSize="18px" color="fg.default">
-            B.Tech, Computer Science
+            {EDUCATION.degree}
+          </Text>
+          <Text textStyle="small" mt={1}>
+            {EDUCATION.school}, {EDUCATION.years}
           </Text>
         </SidebarBlock>
 
@@ -60,7 +64,7 @@ const About = () => (
 
         <SidebarBlock label="Based in" delay={0.26}>
           <Text fontSize="18px" color="fg.default">
-            India
+            {LOCATION}, India
           </Text>
         </SidebarBlock>
       </VStack>
