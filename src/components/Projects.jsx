@@ -9,7 +9,9 @@ import { Em, Label, MotionBox, Pill, Reveal, Section, SectionHeader } from "./ui
 
 // The preview keeps the recording's own shape, so nothing is cropped
 const PREVIEW_W = 280;
-const PREVIEW_GAP = 16;
+// How far the docked preview leans towards the cursor, in px
+const DRIFT_X = 14;
+const DRIFT_Y = 10;
 const previewHeight = (project) => {
   const { w, h } = project.mediaSize ?? { w: 960, h: 612 };
   return Math.round((PREVIEW_W * h) / w);
@@ -18,32 +20,39 @@ const previewHeight = (project) => {
 // Phones, and tablets without a mouse, can't hover: they get an inline image instead
 const TOUCH = "@media (hover: none), (max-width: 47.99em)";
 
-// The cursor position lives in motion values, so following the mouse
-// moves the preview without re-rendering the row.
+// The preview is docked over the row's tech pills (which fade out while it shows), so it
+// never covers a title, a tagline or the section heading. It leans a little towards the
+// cursor; that offset lives in motion values, so moving the mouse doesn't re-render the row.
 const FeaturedRow = ({ project, number, delay, skipReveal }) => {
   const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();
   const videoRef = useRef(null);
   const openCaseStudy = useTransitionLink(`/work/${project.slug}`);
   const x = useMotionValue(0);
+  const y = useMotionValue(0);
   const spring = { stiffness: 350, damping: 32, mass: 0.4 };
   const springX = useSpring(x, spring);
+  const springY = useSpring(y, spring);
 
   const previewH = previewHeight(project);
 
-  // The preview rides just above the hovered row and follows the cursor sideways,
-  // so it never covers the title or tagline you're pointing at. It stays inside the
-  // row's width so it never causes sideways scrolling.
+  // Cursor position across the row, as -1..1 from its centre, scaled to a few pixels
   const follow = (e, instant) => {
+    if (reduceMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const px = Math.min(Math.max(e.clientX - rect.left - PREVIEW_W / 2, 0), rect.width - PREVIEW_W);
+    const px = ((e.clientX - rect.left) / rect.width - 0.5) * 2 * DRIFT_X;
+    const py = ((e.clientY - rect.top) / rect.height - 0.5) * 2 * DRIFT_Y;
     x.set(px);
-    if (instant) springX.jump(px);
+    y.set(py);
+    if (instant) {
+      springX.jump(px);
+      springY.jump(py);
+    }
   };
 
   const handleEnter = (e) => {
     if (e.pointerType === "touch") return;
-    // Start where the cursor is instead of sliding in from the last position
+    // Start from the cursor's side instead of sliding in from the last position
     follow(e, true);
     setHovered(true);
     const video = videoRef.current;
@@ -99,11 +108,68 @@ const FeaturedRow = ({ project, number, delay, skipReveal }) => {
           </HStack>
 
           <Flex gap={3} flexShrink={0} align="center" wrap="wrap" pl={{ base: 9, md: 0 }}>
-            <HStack as="ul" spacing={2} m={0} p={0} aria-label="Built with" flexWrap="wrap" rowGap={2}>
-              {project.tech.map((t) => (
-                <Pill key={t}>{t}</Pill>
-              ))}
-            </HStack>
+            <Box position="relative">
+              <HStack
+                as="ul"
+                spacing={2}
+                m={0}
+                p={0}
+                aria-label="Built with"
+                flexWrap="wrap"
+                rowGap={2}
+                transition="opacity 0.25s ease"
+                // The pills make way for the preview, except where the preview isn't shown
+                sx={{ opacity: hovered ? 0 : 1, [TOUCH]: { opacity: 1 } }}
+              >
+                {project.tech.map((t) => (
+                  <Pill key={t}>{t}</Pill>
+                ))}
+              </HStack>
+              {/* Docked preview: decorative, mouse only */}
+              <MotionBox
+                aria-hidden="true"
+                position="absolute"
+                top="50%"
+                right={0}
+                mt={`${-previewH / 2}px`}
+                pointerEvents="none"
+                zIndex={10}
+                w={`${PREVIEW_W}px`}
+                h={`${previewH}px`}
+                transformOrigin="100% 50%"
+                overflow="hidden"
+                boxShadow="0 24px 72px rgba(0,0,0,0.35)"
+                sx={{
+                  [TOUCH]: { display: "none" },
+                  // Only the visible preview takes part in the page transition
+                  viewTransitionName: hovered ? vtName("media", project.slug) : "none",
+                }}
+                style={{ x: springX, y: springY }}
+                initial={false}
+                animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1 : 0.92 }}
+                transition={{ duration: 0.3, ease: MOTION.ease }}
+              >
+                {project.video && !reduceMotion ? (
+                  <video
+                    ref={videoRef}
+                    src={project.video}
+                    poster={project.previewPoster ?? project.poster ?? project.image}
+                    muted
+                    // Loop back to the interesting part rather than the very start
+                    loop={!project.previewStart}
+                    onEnded={(e) => {
+                      e.currentTarget.currentTime = project.previewStart ?? 0;
+                      e.currentTarget.play().catch(() => {});
+                    }}
+                    playsInline
+                    preload="none"
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                ) : (
+                  <img src={project.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                )}
+              </MotionBox>
+            </Box>
             <Text fontFamily="mono" fontSize="12px" color={hovered ? "accent" : "fg.subtle"} ml={{ md: 3 }} transition="color 0.25s" aria-hidden="true">
               Case study →
             </Text>
@@ -132,49 +198,6 @@ const FeaturedRow = ({ project, number, delay, skipReveal }) => {
           />
         </Box>
 
-        {/* Floating preview that follows the mouse: decorative */}
-        <MotionBox
-          aria-hidden="true"
-          position="absolute"
-          top={`${-previewH - PREVIEW_GAP}px`}
-          left={0}
-          pointerEvents="none"
-          zIndex={10}
-          w={`${PREVIEW_W}px`}
-          h={`${previewH}px`}
-          transformOrigin="50% 100%"
-          overflow="hidden"
-          boxShadow="0 24px 72px rgba(0,0,0,0.35)"
-          sx={{
-            [TOUCH]: { display: "none" },
-            // Only the visible preview takes part in the page transition
-            viewTransitionName: hovered ? vtName("media", project.slug) : "none",
-          }}
-          style={{ x: springX }}
-          initial={false}
-          animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1 : 0.92, y: hovered ? 0 : 12 }}
-          transition={{ duration: 0.3, ease: MOTION.ease }}
-        >
-          {project.video && !reduceMotion ? (
-            <video
-              ref={videoRef}
-              src={project.video}
-              poster={project.previewPoster ?? project.poster ?? project.image}
-              muted
-              // Loop back to the interesting part rather than the very start
-              loop={!project.previewStart}
-              onEnded={(e) => {
-                e.currentTarget.currentTime = project.previewStart ?? 0;
-                e.currentTarget.play().catch(() => {});
-              }}
-              playsInline
-              preload="none"
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          ) : (
-            <img src={project.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          )}
-        </MotionBox>
       </LinkBox>
     </Reveal>
   );
@@ -240,7 +263,7 @@ const Projects = () => {
 
   return (
     <Section id="projects" labelledBy="projects-heading">
-      <SectionHeader index="02" label="Work" id="projects-heading" skipReveal={skipReveal}>
+      <SectionHeader index="03" label="Work" id="projects-heading" skipReveal={skipReveal}>
         Selected <Em>projects.</Em>
       </SectionHeader>
 

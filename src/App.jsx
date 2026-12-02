@@ -1,15 +1,14 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { ChakraProvider } from "@chakra-ui/react";
-import { MotionConfig } from "framer-motion";
+import { Box } from "@chakra-ui/react";
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import Home from "./pages/Home";
-import CaseStudy from "./pages/CaseStudy";
-import Styleguide from "./pages/Styleguide";
-import NotFound from "./pages/NotFound";
+import Layout from "./components/Layout";
 import { CommandMenuProvider } from "./components/CommandMenu";
 import { metaFor } from "./lib/meta";
+import { CaseStudy, NotFound, Resume, Styleguide, preloadAllPages } from "./lib/pages";
 import { SITE_NAME } from "./lib/site";
-import theme from "./theme/Theme";
+import Provider from "./theme/Provider";
 
 // On a route change, go to the #section in the URL, or to the top of the page.
 // "instant" so the browser doesn't smooth-scroll the new page from the old position.
@@ -41,23 +40,49 @@ const MetaManager = () => {
   return null;
 };
 
+// Shown for the moment a page's code is still on its way: the navbar and footer stay put
+const PageLoading = () => (
+  <Layout>
+    <Box minH="100vh" aria-busy="true" />
+  </Layout>
+);
+
+// Once the first page has settled, fetch the other pages in the background
+const usePreloadPages = () => {
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));
+    const cancel = window.cancelIdleCallback ?? clearTimeout;
+    const handle = idle(preloadAllPages);
+    return () => cancel(handle);
+  }, []);
+};
+
 function App() {
+  usePreloadPages();
+
   return (
-    <ChakraProvider theme={theme}>
+    <Provider>
       {/* Honour the OS "reduce motion" setting in every Framer Motion animation */}
       <MotionConfig reducedMotion="user">
-        <CommandMenuProvider>
-          <ScrollManager />
-          <MetaManager />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/work/:slug" element={<CaseStudy />} />
-            <Route path="/styleguide" element={<Styleguide />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </CommandMenuProvider>
+        {/* The site's own animations use the light `m` components with just these features
+            (animate, exit, in-view, hover, tap), not the full `motion` build with drag and layout */}
+        <LazyMotion features={domAnimation}>
+          <CommandMenuProvider>
+            <ScrollManager />
+            <MetaManager />
+            <Suspense fallback={<PageLoading />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/work/:slug" element={<CaseStudy />} />
+                <Route path="/styleguide" element={<Styleguide />} />
+                <Route path="/resume" element={<Resume />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </CommandMenuProvider>
+        </LazyMotion>
       </MotionConfig>
-    </ChakraProvider>
+    </Provider>
   );
 }
 

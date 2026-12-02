@@ -18,17 +18,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-::-webkit-scrollbar {
-  width: 3px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #2a2a2a;
-  border-radius: 2px;
+/* Thin scrollbar in theme colours. The thumb uses the 3:1 non-text contrast token. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--chakra-colors-border-input) transparent;
 }
 
 a {
@@ -84,5 +77,104 @@ html.theme-transition::view-transition-new(root) {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* ---- Resume: print ---- */
+
+/* Shown only on paper (spelled-out link addresses) */
+.print-only {
+  display: none;
+}
+
+/* The /resume page prints as a plain black-on-white document, whichever theme is on.
+   Scoped with :has() so other pages print as they look. */
+@media print {
+  @page {
+    size: A4;
+    margin: 13mm 14mm;
+  }
+
+  /* The dark theme also sets color-scheme on <html>, which would make the paper itself dark */
+  :root:has(.resume) {
+    color-scheme: light !important;
+    background: #fff !important;
+  }
+
+  :root:has(.resume) body,
+  :root:has(.resume) body * {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  :root:has(.resume) nav,
+  :root:has(.resume) footer,
+  :root:has(.resume) a[href="#main"],
+  .resume .no-print {
+    display: none !important;
+  }
+
+  .resume .print-only {
+    display: revert !important;
+  }
+
+  .resume {
+    /* Screen sizes are generous; on A4 the same page reads at about 10.5pt */
+    zoom: 0.72;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .resume > div {
+    max-width: none !important;
+  }
+
+  .resume,
+  .resume * {
+    color: #1a1a1a !important;
+  }
+
+  .resume .resume-accent {
+    color: #856739 !important;
+  }
+
+  /* Needs to outrank the "no backgrounds" rule above */
+  :root:has(.resume) body .resume .resume-rule {
+    background: #cfcac2 !important;
+  }
+
+  .resume .resume-section {
+    margin-top: 26px !important;
+  }
+
+  .resume .resume-entry {
+    margin-bottom: 20px !important;
+  }
+
+  .resume .resume-contact * {
+    min-height: 0 !important;
+  }
+
+  /* Paper is narrower than the two-column breakpoint; keep the label beside its list anyway */
+  .resume .resume-skills {
+    grid-template-columns: 170px 1fr !important;
+    row-gap: 8px !important;
+  }
+
+  .resume .resume-skills dt {
+    margin-top: 0 !important;
+  }
+
+  /* Keep a heading with what follows it, and never split a bullet across pages */
+  .resume h2,
+  .resume h3,
+  .resume .resume-entry-head {
+    break-after: avoid;
+  }
+
+  .resume li,
+  .resume .resume-entry-head,
+  .resume .resume-skills > div {
+    break-inside: avoid;
   }
 }

@@ -135,7 +135,7 @@ const theme = extendTheme({
       },
       // Visible keyboard focus everywhere; mouse clicks don't show it
       ":focus-visible": {
-        outline: "1px solid",
+        outline: "2px solid",
         outlineColor: "accent",
         outlineOffset: "4px",
       },

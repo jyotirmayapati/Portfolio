@@ -1,5 +1,5 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
-import { motion, useScroll } from "framer-motion";
+import { m, useScroll } from "framer-motion";
 import { useActiveSection } from "../../lib/hooks";
 
 // Contents bar for a case study. It sits in the flow after the header, then sticks
@@ -71,7 +71,7 @@ const SectionNav = ({ sections, articleRef }) => {
         })}
       </Flex>
       {/* Reading progress */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         style={{
           scaleX: scrollYProgress,

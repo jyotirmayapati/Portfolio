@@ -5,7 +5,7 @@ import { VisuallyHidden } from "../ui";
 
 // Only whole numbers count up ("256", "1,300+", "≤ 6").
 // Values like "~$0.001" or "2 × 8" read better as they are.
-const COUNTABLE = /^(\D*?)(\d{1,3}(?:,\d{3})+|\d+)(\+?)$/;
+const COUNTABLE = /^(\D*?)(\d{1,3}(?:,\d{3})+|\d+)(k?\+?)$/;
 
 export const parseCountable = (value) => {
   const m = COUNTABLE.exec(value);

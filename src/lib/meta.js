@@ -13,6 +13,13 @@ export const PAGES = [
     image: `/og/${p.slug}.png`,
   })),
   {
+    path: "/resume",
+    title: `Resume — ${SITE_NAME}`,
+    description:
+      "Frontend-focused full stack engineer: a config-driven dashboard platform, a production PWA, a WebGL product configurator and a tool-using AI agent.",
+    image: "/og/home.png",
+  },
+  {
     path: "/styleguide",
     title: `Styleguide — ${SITE_NAME}`,
     description:

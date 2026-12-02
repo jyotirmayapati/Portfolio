@@ -3,7 +3,7 @@ import { contrastRatio } from "./contrast";
 import { PAGES, metaFor, renderMetaTags } from "./meta";
 import { COLOR_TOKENS, CONTRAST_CHECKS } from "../theme/Theme";
 import { FEATURED } from "../data/projects";
-import { scoreMatch } from "../components/CommandMenu";
+import { scoreMatch } from "../components/CommandMenuDialog";
 import { parseCountable } from "../components/case/CountUp";
 import { validate } from "../components/Contact";
 
@@ -22,8 +22,8 @@ describe("colour contrast", () => {
 });
 
 describe("page meta", () => {
-  it("has a page for home, every case study and the styleguide", () => {
-    expect(PAGES.map((p) => p.path)).toEqual(["/", ...FEATURED.map((p) => `/work/${p.slug}`), "/styleguide"]);
+  it("has a page for home, every case study, the resume and the styleguide", () => {
+    expect(PAGES.map((p) => p.path)).toEqual(["/", ...FEATURED.map((p) => `/work/${p.slug}`), "/resume", "/styleguide"]);
   });
 
   it("escapes HTML and uses absolute image URLs", () => {
@@ -48,6 +48,7 @@ describe("count-up stats", () => {
     expect(parseCountable("256")).toEqual({ prefix: "", target: 256, suffix: "", grouped: false });
     expect(parseCountable("1,300+")).toEqual({ prefix: "", target: 1300, suffix: "+", grouped: true });
     expect(parseCountable("≤ 6")).toEqual({ prefix: "≤ ", target: 6, suffix: "", grouped: false });
+    expect(parseCountable("~170k")).toEqual({ prefix: "~", target: 170, suffix: "k", grouped: false });
     expect(parseCountable("~$0.001")).toBeNull();
     expect(parseCountable("2 × 8")).toBeNull();
     expect(parseCountable("5.5k")).toBeNull();
