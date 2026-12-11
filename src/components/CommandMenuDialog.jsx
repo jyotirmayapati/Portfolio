@@ -197,7 +197,7 @@ const CommandList = ({ onClose, pendingRef }) => {
         />
       </Flex>
 
-      <Box as="ul" role="listbox" id={`${uid}-list`} aria-label="Results" ref={listRef} m={0} p={2} maxH="min(420px, 60vh)" overflowY="auto">
+      <Box as="ul" role="listbox" id={`${uid}-list`} aria-label="Results" ref={listRef} m={0} p={2} maxH="min(420px, 60vh)" overflowY="auto" overscrollBehavior="contain">
         {results.map((cmd, i) => {
           const header = showGroups && cmd.group !== results[i - 1]?.group;
           const isActive = i === activeIndex;

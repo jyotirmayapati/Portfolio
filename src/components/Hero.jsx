@@ -1,6 +1,6 @@
 import { Box, Flex, HStack, Text, VStack } from "@chakra-ui/react";
 import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import myImage from "../asserts/Jyotirmaya.JPG";
+import { PORTRAIT } from "../lib/meta";
 import { MOTION } from "../theme/Theme";
 import { Button, Eyebrow, MotionBox, VisuallyHidden } from "./ui";
 
@@ -125,10 +125,12 @@ const Hero = () => {
             <MotionBox position="relative" zIndex={1} w="100%" h="100%" overflow="hidden" style={{ y: photoY }}>
               <Box
                 as="img"
-                src={myImage}
+                src={PORTRAIT.src}
+                srcSet={PORTRAIT.srcSet}
+                sizes={PORTRAIT.sizes}
                 alt="Jyotirmaya Pati"
-                width={800}
-                height={1100}
+                width={714}
+                height={907}
                 fetchpriority="high"
                 decoding="async"
                 w="100%"

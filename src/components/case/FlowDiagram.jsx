@@ -28,7 +28,7 @@ const Node = ({ kind, isActive, size = 14 }) => {
       borderColor={isActive ? "accent" : "border.input"}
       bg={solid ? (isActive ? "accent" : "border.input") : "bg.canvas"}
       transform={isActive ? "scale(1.25)" : "scale(1)"}
-      transition={`all 0.35s ${MOTION.easeCss}`}
+      transition={`transform 0.35s ${MOTION.easeCss}, background-color 0.35s ${MOTION.easeCss}, border-color 0.35s ${MOTION.easeCss}`}
       aria-hidden="true"
     />
   );
@@ -91,7 +91,7 @@ const Rail = ({ steps, slug, activeIndex }) => {
                   color={isActive ? "fg.default" : "fg.subtle"}
                   fontWeight={isActive ? 500 : 300}
                   _groupHover={{ color: "fg.default" }}
-                  transition="color 0.25s"
+                  transition={`color ${MOTION.duration.fast}s ${MOTION.easeCss}`}
                 >
                   {step.title}
                 </Text>
@@ -133,6 +133,11 @@ const Quote = ({ children, fromMember }) => (
   </Text>
 );
 
+// On wide screens the step you're reading is highlighted and the others step back. They dim by
+// colour, not opacity, so their text still passes AA contrast.
+const dimmed = (isActive, color) => ({ base: color, lg: isActive ? color : "fg.subtle" });
+const colorFade = `color 0.4s ${MOTION.easeCss}`;
+
 const StepCard = ({ step, index, slug, isActive }) => (
   <Box
     as="li"
@@ -143,9 +148,7 @@ const StepCard = ({ step, index, slug, isActive }) => (
     pl={{ base: 8, lg: 0 }}
     borderLeft={{ base: "1px solid", lg: "none" }}
     borderColor="border.strong"
-    opacity={{ base: 1, lg: isActive ? 1 : 0.4 }}
-    transition="opacity 0.4s ease"
-    scrollMarginTop="140px"
+    scrollMarginTop="10px"
   >
     {/* Timeline node on small screens */}
     <Box position="absolute" left="-8px" top="42px" display={{ base: "block", lg: "none" }} bg="bg.canvas" p="1px">
@@ -153,7 +156,7 @@ const StepCard = ({ step, index, slug, isActive }) => (
     </Box>
 
     <HStack spacing={3} mb={4}>
-      <Text fontFamily="mono" fontSize="12px" color="accent">
+      <Text fontFamily="mono" fontSize="12px" color={dimmed(isActive, "accent")} transition={colorFade}>
         {String(index + 1).padStart(2, "0")}
       </Text>
       <KindTag kind={step.kind} />
@@ -163,7 +166,14 @@ const StepCard = ({ step, index, slug, isActive }) => (
         </Text>
       )}
     </HStack>
-    <Text as="h3" fontFamily="heading" fontSize={{ base: "26px", md: "32px" }} color="fg.default" mb={3}>
+    <Text
+      as="h3"
+      fontFamily="heading"
+      fontSize={{ base: "26px", md: "32px" }}
+      color={dimmed(isActive, "fg.default")}
+      transition={colorFade}
+      mb={3}
+    >
       {step.title}
     </Text>
     <Text textStyle="body" fontSize="16px" maxW="560px">
@@ -214,7 +224,7 @@ const FlowDiagram = ({ flow, slug, id }) => {
   const activeIndex = activeId ? ids.indexOf(activeId) : -1;
 
   return (
-    <Box as="section" id={id} aria-labelledby={`${id}-heading`} mt={{ base: 16, md: 28 }} scrollMarginTop="130px">
+    <Box as="section" id={id} aria-labelledby={`${id}-heading`} mt={{ base: 16, md: 28 }}>
       <Reveal>
         <Text as="h2" id={`${id}-heading`} textStyle="h3" color="fg.default" mb={4}>
           {flow.heading}

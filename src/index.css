@@ -4,6 +4,13 @@
 
 html {
   scroll-behavior: smooth;
+  /* Anchor jumps and keyboard focus stop below the fixed 61px navbar, not under it */
+  scroll-padding-top: 76px;
+}
+
+/* Case studies add a 49px sticky contents bar under the navbar */
+html:has([data-sticky-subnav]) {
+  scroll-padding-top: 130px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -14,6 +21,8 @@ html {
 
 body {
   margin: 0;
+  /* No 300ms tap delay or double-tap zoom on controls */
+  touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

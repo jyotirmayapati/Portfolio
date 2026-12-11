@@ -139,6 +139,10 @@ const theme = extendTheme({
         outlineColor: "accent",
         outlineOffset: "4px",
       },
+      // Headings break into even lines instead of leaving one word on the last
+      "h1, h2, h3": {
+        textWrap: "balance",
+      },
       "::selection": {
         background: "rgba(200, 169, 126, 0.25)",
       },

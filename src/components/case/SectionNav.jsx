@@ -19,6 +19,8 @@ const SectionNav = ({ sections, articleRef }) => {
     <Box
       as="nav"
       aria-label="Case study sections"
+      // index.css makes room for this bar when the page scrolls to an anchor or a focused element
+      data-sticky-subnav=""
       position="sticky"
       top="61px"
       zIndex="sticky"

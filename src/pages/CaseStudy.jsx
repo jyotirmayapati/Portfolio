@@ -16,14 +16,61 @@ const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|
 
 const Container = (props) => <Box maxW="1280px" mx="auto" px={{ base: 6, md: 10 }} {...props} />;
 
+// Anything that moves for more than five seconds needs a way to stop it (WCAG 2.2.2)
+const PlayPause = ({ paused, onToggle, title }) => (
+  <Box
+    as="button"
+    type="button"
+    onClick={onToggle}
+    aria-label={`${paused ? "Play" : "Pause"} ${title} video`}
+    position="absolute"
+    right={3}
+    bottom={3}
+    display="flex"
+    alignItems="center"
+    gap={2}
+    minH="44px"
+    px={4}
+    bg="bg.canvas"
+    color="fg.default"
+    border="1px solid"
+    borderColor="border.strong"
+    fontFamily="mono"
+    fontSize="11px"
+    letterSpacing="0.2em"
+    textTransform="uppercase"
+    cursor="pointer"
+    transition={`color ${MOTION.duration.fast}s ${MOTION.easeCss}, border-color ${MOTION.duration.fast}s ${MOTION.easeCss}`}
+    _hover={{ color: "accent", borderColor: "accent" }}
+    sx={{ touchAction: "manipulation" }}
+  >
+    <Box as="svg" viewBox="0 0 10 10" w="10px" h="10px" fill="currentColor" aria-hidden="true">
+      {paused ? <path d="M2 1l7 4-7 4z" /> : <path d="M2 1h2v8H2zM6 1h2v8H6z" />}
+    </Box>
+    {paused ? "Play" : "Pause"}
+  </Box>
+);
+
 const Media = ({ project }) => {
   const reduceMotion = useReducedMotion();
+  const videoRef = useRef(null);
   const [videoFailed, setVideoFailed] = useState(false);
+  // With reduced motion the video doesn't autoplay and shows the browser's own controls instead
+  const [paused, setPaused] = useState(Boolean(reduceMotion));
   const showVideo = project.video && !videoFailed;
   const { w, h } = project.mediaSize ?? { w: 960, h: 612 };
+  const image = project.imageSize ?? { w: 960, h: 612 };
+
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  };
 
   return (
     <Box
+      position="relative"
       border="1px solid"
       borderColor="border.default"
       overflow="hidden"
@@ -34,6 +81,7 @@ const Media = ({ project }) => {
     >
       {showVideo ? (
         <video
+          ref={videoRef}
           key={project.video}
           src={project.video}
           poster={project.poster}
@@ -44,19 +92,28 @@ const Media = ({ project }) => {
           muted
           loop
           playsInline
+          onPlay={() => setPaused(false)}
+          onPause={() => setPaused(true)}
           onError={() => setVideoFailed(true)}
           aria-label={`${project.title} in use`}
           style={{ display: "block", width: "100%", height: "auto" }}
         />
       ) : (
-        <img src={project.image} alt={`${project.title} screenshot`} style={{ display: "block", width: "100%", height: "auto" }} />
+        <img
+          src={project.image}
+          alt={`${project.title} screenshot`}
+          width={image.w}
+          height={image.h}
+          style={{ display: "block", width: "100%", height: "auto" }}
+        />
       )}
+      {showVideo && !reduceMotion && <PlayPause paused={paused} onToggle={togglePlay} title={project.title} />}
     </Box>
   );
 };
 
 const ProseSection = ({ id, heading, body }) => (
-  <Reveal as="section" id={id} aria-labelledby={`${id}-heading`} mt={{ base: 16, md: 28 }} scrollMarginTop="130px">
+  <Reveal as="section" id={id} aria-labelledby={`${id}-heading`} mt={{ base: 16, md: 28 }}>
     <Flex direction={{ base: "column", lg: "row" }} gap={{ base: 5, lg: 16 }}>
       <Text as="h2" id={`${id}-heading`} textStyle="h3" color="fg.default" w={{ lg: "320px" }} flexShrink={0}>
         {heading}
@@ -202,7 +259,7 @@ const CaseStudy = () => {
             if (b.type === "prose") return <ProseSection key={b.id} {...b} />;
             if (b.type === "flow") return <FlowDiagram key={b.id} id={b.id} flow={project.flow} slug={project.slug} />;
             return (
-              <Box as="section" key={b.id} id={b.id} mt={{ base: 16, md: 28 }} aria-labelledby="highlights-heading" scrollMarginTop="130px">
+              <Box as="section" key={b.id} id={b.id} mt={{ base: 16, md: 28 }} aria-labelledby="highlights-heading">
                 <HStack spacing={5} align="center" mb={{ base: 8, md: 12 }}>
                   <Eyebrow as="h2" id="highlights-heading" flexShrink={0}>
                     Engineering highlights

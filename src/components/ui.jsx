@@ -65,7 +65,6 @@ export const Section = forwardRef(({ id, bg, children, labelledBy, ...props }, r
     aria-labelledby={labelledBy}
     bg={bg}
     py={{ base: 20, md: 28 }}
-    scrollMarginTop="40px"
     {...props}
   >
     {/* Same container as the navbar, hero and case studies, so every left edge lines up */}

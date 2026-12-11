@@ -50,6 +50,8 @@ const FormField = ({ id, label, type = "text", placeholder, isTextarea, autoComp
         type={isTextarea ? undefined : type}
         rows={isTextarea ? 5 : undefined}
         autoComplete={autoComplete}
+        // No red squiggles under names and email addresses
+        spellCheck={isTextarea ? undefined : false}
         placeholder={placeholder}
         value={value}
         onChange={onChange}

@@ -16,7 +16,7 @@ const MobileMenu = ({ isOpen, onClose, activeId }) => {
   return (
     <Drawer isOpen={isOpen} onClose={onClose} placement="top" size="full">
       <DrawerOverlay bg="transparent" />
-      <DrawerContent bg="bg.canvas" pt="88px" px={6} pb={10} aria-label="Menu" boxShadow="none" display="flex" flexDirection="column">
+      <DrawerContent bg="bg.canvas" pt="88px" px={6} pb={10} aria-label="Menu" boxShadow="none" display="flex" flexDirection="column" overflowY="auto" overscrollBehavior="contain">
         {/* Focus stays inside the open menu, so keyboard users get their own close button (Esc works too) */}
         <Box
           as="button"

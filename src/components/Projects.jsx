@@ -220,7 +220,7 @@ const ExternalLink = ({ href, children, label }) => (
 
 const EarlierWork = () => (
   <Reveal mt={{ base: 16, md: 24 }} y={16} delay={0.2}>
-    <Label as="h3" id="earlier-work" mb={4} scrollMarginTop="100px">
+    <Label as="h3" id="earlier-work" mb={4} scrollMarginTop="24px">
       Earlier work
     </Label>
     <Box as="ul" m={0} p={0} borderBottom="1px solid" borderColor="border.default">

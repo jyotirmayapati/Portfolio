@@ -155,7 +155,8 @@ const Navbar = () => {
         <Flex
           as={RouterLink}
           to="/"
-          aria-label="Jyotirmaya Pati, home"
+          // Starts with the visible "JP", so voice control users can say "click JP" (WCAG 2.5.3)
+          aria-label="JP, Jyotirmaya Pati, home"
           onClick={() => {
             menu.onClose();
             if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
