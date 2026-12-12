@@ -2,7 +2,7 @@
 // Plain data with no imports. **Double asterisks** mark the figures shown in bold.
 
 export const ROLE = "Frontend-Focused Full Stack Engineer";
-export const LOCATION = "Banglore, Karnataka";
+export const LOCATION = "Bangalore, Karnataka";
 
 export const SUMMARY =
   "Frontend-focused full stack engineer who designs and ships production React and TypeScript systems. Built a config-driven dashboard platform (~170k LOC, 15+ view types, 36 field types, RBAC across 5 roles), a production PWA and a WebGL product configurator, and recently a tool-using AI agent on the Claude API with safety enforced in code, checked citations and automated evals. Strongest in frontend architecture, data-layer design and auth flows, with working knowledge of backend services, Docker and CI/CD.";
